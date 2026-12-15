@@ -1,0 +1,541 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>アルゴのGaN成長室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#162e39;font:16px/1.6 "Inter","Hiragino Sans",sans-serif}header{background:#102f3e;color:white;padding:18px max(5vw,20px);font-weight:700;letter-spacing:.04em}header span{color:#82edd3;margin-right:12px}main{max-width:1220px;margin:auto;padding:35px 4vw}h1{font-size:clamp(30px,4vw,50px);letter-spacing:-.05em;margin:0}h2{font-size:20px;margin:0 0 20px}p{margin:6px 0 24px;color:#4b6571}.layout{display:grid;grid-template-columns:minmax(260px, .78fr) 1.6fr;gap:18px}section,details{background:white;border:1px solid #d2dfe3;border-radius:14px;padding:24px;margin-bottom:18px}label{display:block;font-weight:650;font-size:15px;margin:17px 0 4px}input{accent-color:#057d77;width:100%}output{float:right;font-variant-numeric:tabular-nums;color:#006e69}button{font:inherit;padding:10px 18px;background:#086d69;color:white;border:0;border-radius:8px;cursor:pointer;margin-top:18px}button:hover{background:#075951}.chart{background:#102f3e;color:white;padding:24px}.metrics{display:flex;gap:22px;flex-wrap:wrap}.metrics small{color:#415d67;display:block}.metrics b{font:600 clamp(24px,3vw,38px)/1.4 sans-serif;color:#08726d}.metrics i{font:14px sans-serif;margin-left:4px}canvas{display:block;width:100%;height:250px;margin-top:16px}.legend{color:#a5eedb;font-size:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{padding:8px;text-align:right;border-bottom:1px solid #dce6ea}th:first-child,td:first-child{text-align:left}summary{cursor:pointer;font-weight:bold}details p{margin:12px 0}a{color:#076c65}#empty{margin:0}@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:22px 15px}.layout section{margin-bottom:0}.layout{margin-bottom:18px}.chart,section{padding:18px}}
+.reactor{background:#102934;color:#fff;min-width:0}.reactorTop{display:flex;align-items:center;justify-content:space-between;gap:8px}.reactorTop h2{margin:0}.reactorTop button{margin:0;padding:5px 12px;background:#254653;border:1px solid #64818b;font-size:14px}.reactor canvas{height:auto;aspect-ratio:660/555;margin:12px 0}.key{display:flex;gap:16px;flex-wrap:wrap;color:#dfedef;font-size:14px}.ga{color:#ffcb67}.nh{color:#7fe3ed}.surface{color:#c6a3ff}.reactor p{color:#c5d6dc;font-size:14px;margin:14px 0 0}.chart{margin-top:0}button:focus-visible{outline:3px solid #ffc360}@media(max-width:760px){.reactor{grid-row:1}.layout{gap:10px}} select{font:inherit;border:1px solid #adbec5;border-radius:6px;padding:8px;background:white;color:#16333e;max-width:100%}.surfaceGrid{display:grid;grid-template-columns:minmax(215px,1fr) 2fr;gap:24px}.surfaceView{background:#102f3e;border-radius:10px;padding:16px;color:white;min-width:0}.surfaceView canvas{aspect-ratio:2.6;height:auto;margin:0}.surfaceView strong{color:#95efde}.surfaceView label{color:white}.surfaceView output{color:#a2f1d7}.surfaceView p{color:#c4d7de;margin:8px 0}.surfaceView button{margin:8px 8px 0 0}.surfaceGrid p{font-size:14px}.surfaceGrid select{width:100%}@media(max-width:700px){.surfaceGrid{grid-template-columns:1fr}} #liveMode{margin:16px 0 0;padding:10px 15px;border-left:4px solid #7be0d4;background:#20414c}#liveMode strong,#liveMode #modeDetail{display:block}#liveMode strong{font-size:clamp(20px,2vw,29px);color:#9af1df}#liveMode small{color:#d4e3e9}#liveMode[data-islands=true]{border-color:#ffbc76;background:#483937}#liveMode[data-islands=true] strong{color:#ffd093}#advanceReactor{margin:0 0 14px;padding:5px 14px;background:#254653;border:1px solid #64818b} 
+.mobileOnly,.adjust,#groups{display:none}
+section,.layout>*{min-width:0}
+#record{display:block}
+@media(max-width:760px){
+  header,main>p,.settings>h2,.reactorTop h2,#liveMode small,#liveMode #modeDetail,.reactor>p{display:none}
+  body{background:#edf2f4}
+  main{padding:0 0 max(12px,env(safe-area-inset-bottom))}
+  main>h1{display:none}
+  .mobileOnly{display:block}
+  .layout{display:flex;flex-direction:column;gap:0;margin:0}
+  .layout section{margin:0;border:0;border-radius:0}
+  .reactor{order:-1;padding:6px 10px 9px}
+  .reactorTop{justify-content:flex-start;gap:5px}
+  .reactorTop b{margin-right:auto;font-size:16px;line-height:1.15}
+  button,select{touch-action:manipulation;min-height:44px;font-size:16px}
+  .reactorTop button,#advanceReactor{font-size:14px;margin:0;padding:4px 9px}
+  #liveMode{margin:4px 0;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+  #liveMode strong{font-size:16px}
+  #liveMode .mobileOnly{font-size:13px}
+  .reactor canvas{margin:0 auto;width:100%;max-width:480px}
+  .key{justify-content:center;gap:4px 10px;font-size:12px}
+  .settings{padding:8px 10px 10px}
+  #groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#eaf1f2;padding:3px;border-radius:10px}
+  #groups button{font-size:14px;line-height:1.2;margin:0;padding:5px 0;background:transparent;color:#254654;font-weight:600}
+  #groups button[aria-pressed=true]{background:#086d69;color:white}
+  .settings label{margin:6px 0 0;font-size:15px}
+  .settings select{width:100%}
+  .rangeRow{display:flex;gap:10px;align-items:center}
+  .adjust{display:block;flex:0 0 44px;font-size:24px;line-height:1;margin:0;padding:0;background:#e1f2ee;color:#00685e}
+  .adjust:hover,.adjust:active{color:white;background:#08776e}.adjust:disabled{opacity:.4}
+  input[type=range]{margin:0;min-width:0;flex:1;height:44px;touch-action:pan-y;appearance:none;background:transparent}
+  input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:8px;background:linear-gradient(to right,#08776e var(--progress),#d8e3e6 var(--progress))}
+  input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;width:26px;height:26px;background:#08776e;border:2px solid white;box-shadow:0 1px 4px #16333e55;margin-top:-9px}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;background:#08776e;border-radius:50%;border:2px solid white}
+  input[type=range]::-moz-range-track{height:7px;background:#d8e3e6}
+  .settings [data-inactive]{display:none}
+  #record{width:100%;margin-top:10px;padding:6px}
+  
+  
+  
+  main>section,details{margin:8px;padding:12px;border-radius:10px;overflow-wrap:anywhere}
+  h2{font-size:17px;margin:0 0 6px}
+  .metrics{gap:10px;justify-content:space-between}
+  .metrics b{font-size:19px}
+  .metrics i{font-size:12px}
+  #history:not([hidden]),#history tbody{display:block}
+  #history thead{display:none}
+  #history tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;border-top:1px solid #bed0d4;padding:8px 0}
+  #history td{padding:2px 0;white-space:normal;text-align:left;overflow-wrap:anywhere;border:none}
+  #history td:before{display:block;content:attr(data-name);color:#4b6571;font-size:12px}
+  #history td:first-child{grid-column:1/-1;font-weight:bold;color:#086d69}
+  #history td:first-child:before{display:inline;margin-right:4px}
+}
+@media(max-width:355px){
+  .reactorTop b{font-size:14px}
+  #groups button{letter-spacing:-.04em}
+  .reactorTop button,#advanceReactor{padding:4px 6px;font-size:13px}
+  .key{gap:3px 6px}
+  #liveMode strong{font-size:14px}
+  #liveMode .mobileOnly{font-size:12px}
+  #liveMode{padding:4px}
+  #groups button{font-size:13px}
+}
+@media(min-width:600px) and (max-width:940px) and (max-height:510px){
+  main{padding:0}
+  header,main>h1,main>p{display:none}
+  .layout{display:grid;grid-template-columns:44% 56%;gap:0;align-items:start}
+  .reactor{grid-column:2;grid-row:1;padding:8px}
+  .settings{grid-column:1;grid-row:1}
+}
+
+:root{--ink:#393451;--teal:#197869;--violet:#6855aa;--paper:#fffcf6}
+body{font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;color:var(--ink);background-color:#fff8e9;background-image:radial-gradient(#ebd9c9 1px,transparent 1.3px);background-size:20px 20px}
+header{background:#d6f5e8;color:#2a655d;border-bottom:3px solid #9ad7c2;display:flex;align-items:center;gap:12px;padding:9px max(5vw,20px)}
+
+main{padding-top:20px}h1{color:#493d72;font-size:clamp(28px,4vw,42px)}
+h2{color:#504678}p,details p{color:#564f69}
+section,details{border:2px solid #e6dbce;border-radius:24px;box-shadow:0 5px 0 #eee1d1;background:#fffefa}
+button,select{border-radius:14px;font-weight:650}button{background:#6953ae;box-shadow:0 3px 0 #45357b}
+button:hover{background:#59419e}button:active{transform:translateY(2px);box-shadow:none}
+select{background:#f8f4ff;border:1px solid #dcd3ef;color:#463869}
+input{accent-color:var(--violet)}output,.metrics b{color:#6d4ea3}
+.reactor{background:#39355b;border:3px solid #514973;border-radius:25px;box-shadow:0 5px 0 #cfc2d7;color:#fffefa}
+.reactor h2{color:#fff5d8}.reactor p,.key{color:#f1e9ff}
+.reactorTop button,#advanceReactor{background:#fbe0ef;color:#553756;border:1px solid #ffeff5;box-shadow:0 3px 0 #bc89af}
+#liveMode{background:#d5f5eb;color:#2f544e;border:0;border-radius:16px}
+#liveMode small,#liveMode strong{color:#196058}
+#liveMode[data-islands=true]{background:#ffe1bb;color:#73421d}
+#liveMode[data-islands=true] strong,#liveMode[data-islands=true] small{color:#8d4116}
+.key{align-items:center;gap:10px 16px}.key span{display:inline-flex;align-items:center;gap:5px}
+.key canvas{width:30px;height:30px;aspect-ratio:1;margin:0}
+
+@media(max-width:760px){
+ header{display:none}
+ .reactorTop b{color:#fff4d2}.reactor{border:0;border-radius:0 0 20px 20px}
+ .settings{border-radius:18px!important}.layout{gap:6px}
+ .reactorTop button,#advanceReactor{padding:4px 7px;font-size:14px}
+ #groups{background:#f1ebff;border-radius:15px}#groups button{box-shadow:none;color:#504476}
+ #groups button[aria-pressed=true]{background:#6b55ac;color:white}
+ .adjust{background:#eee6ff;color:#634a98;box-shadow:0 2px 0 #d2c1ed}
+ .adjust:active,.adjust:hover{background:#6449a0;color:#fff}
+ .key{gap:3px 8px}.key span{gap:2px}.key canvas{width:23px;height:23px}
+ .reactor canvas#reactor{margin:5px auto}
+ main>section,details{border-radius:16px}
+}
+@media(max-width:355px){.reactorTop button,#advanceReactor{font-size:12px;padding:4px 5px}.key{gap:2px 4px}.key canvas{width:19px;height:19px}}
+.flowInfo{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:13px;color:#eee7ff;margin:0 0 8px}.flowInfo b{font-size:16px;color:#ffdf95;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.flowInfo{justify-content:center;font-size:12px;margin:0 0 4px}.flowInfo b{font-size:14px}}
+header h1{font-size:clamp(24px,2.5vw,32px);color:inherit;letter-spacing:.02em}
+.reactorTop{justify-content:flex-end}
+.advice{display:flex;align-items:center;gap:16px;margin:12px 0}
+.advice .frog{flex:none;width:78px;height:auto;aspect-ratio:180/156;margin:0}
+#liveMode{position:relative;flex:1;margin:0}
+#liveMode:before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:13px;height:18px;background:inherit;clip-path:polygon(0 50%,100% 0,100% 100%)}
+@media(max-width:760px){
+ main{padding-top:0}
+ .reactorTop{flex-wrap:wrap}
+ .reactorTop b{font-size:clamp(13px,4.1vw,17px);white-space:nowrap}
+ .advice{gap:12px;margin:5px 0}
+ .advice .frog{width:clamp(44px,13vw,60px)}
+ #liveMode{padding:6px 10px;gap:0 6px;line-height:1.35}
+ #liveMode strong,#shortMode{white-space:nowrap}
+}
+@media(max-width:355px){.reactorTop{gap:3px}.reactorTop b{font-size:12px}}
+</style>
+<header><h1>アルゴのGaN成長室</h1></header><main><p>MOCVD の成長条件を変えて、成長速度と膜厚の変化を調べます。</p>
+<div class="layout"><section class="settings"><h2>成長条件</h2>
+<div id="groups" role="group" aria-label="成長条件の切り替え">
+<button data-group="thermal">温度・圧力</button><button data-group="feed">原料流量</button>
+<button data-group="wafer">面・角度</button><button data-group="extra">時間・設定</button>
+</div><label for="face">基板面</label><select id="face"><option value="c">+c 面 (0001)</option><option value="m">m 面 (10−10)</option></select><div id="controls"></div><label for="capture">成長速度モデル</label><select id="capture"><option value="supply">従来の供給・表面反応モデル</option><option value="limited">ステップ捕獲で律速する場合（仮説）</option></select><label for="barrier">段差を降りるときの ES 障壁</label><select id="barrier"><option value="auto">面・温度による模式推定</option><option value="0">弱い場合と比較</option><option value="1">強い場合と比較</option></select><button id="record">この条件を記録</button></section><section class="reactor"><div class="reactorTop"><b class="mobileOnly">アルゴのGaN成長室</b><button type="button" id="pause"></button></div><div class="advice"><canvas class="frog" width="180" height="156" aria-hidden="true"></canvas><div id="liveMode" aria-live="polite"><small>現在のリアクタ条件による模式推定</small><strong id="verdict"></strong><span class="mobileOnly" id="shortMode"></span><span id="modeDetail"></span></div></div><canvas id="reactor" role="img" aria-label="横型反応管内の気相輸送と基板上の表面移動を示す模式図"></canvas><button type="button" id="advanceReactor">10秒進める</button><div class="flowInfo"><b id="flowRatios"></b><span>100 Torr 比・総モル流量一定</span></div><div class="flowInfo"><b id="exitCount"></b><span>条件変更後に排気口を通った表示粒子の累計</span></div><div class="key"><span><canvas data-kind="ga" width="96" height="96" aria-hidden="true"></canvas> TMGa 由来種</span><span><canvas data-kind="nh" width="96" height="96" aria-hidden="true"></canvas> NH₃ 由来種</span><span><canvas data-kind="surface" width="96" height="96" aria-hidden="true"></canvas> 表面の Ga 種</span></div><p>圧力を下げるとガスは速く流れ、管内にとどまる時間が短くなります。供給量が同じなら、管内にいる粒子は減ります。</p></section></div><section><h2>計算結果</h2><div class="metrics"><div><small>最終膜厚</small><b id="thick"></b><i>µm</i></div><div><small>成長速度</small><b id="speed"></b><i>µm/h</i></div><div><small>V/III モル比</small><b id="ratio"></b></div></div></section><section><h2>実験記録</h2><p id="empty">「この条件を記録」を押すと、成長条件と計算結果を比較できます。</p><div class="scroll"><table hidden id="history"><thead><tr><th>実験</th><th>面 / オフ角</th><th>速度モデル</th><th>温度 (°C)</th><th>TMGa (µmol/min)</th><th>NH₃ (mmol/min)</th><th>時間 (min)</th><th>圧力 (Torr)</th><th>V/III</th><th>速度 (µm/h)</th><th>膜厚 (µm)</th></tr></thead><tbody></tbody></table></div></section>
+<details><summary>論文データと模式図の読み方</summary><p>Perret らの図1・2から、代表的な温度と成長モードを採用しました。TEGa 0.35 µmol/min、NH₃ 2.7 slpm、267 mbar、65秒の測定で、平均速度は 0.35 Å/s（0.126 µm/h）です。+c 面はオフ角0.15°、m 面は0.20°。m 面では714 Kで多層島、892 Kで層状成長、1109 Kでステップフローが観測されています。</p><p>自由条件ではテラス幅 W = 段差高さ / tan(オフ角) と、温度・成長速度から推定する核間隔を比較します。m 面のステップフロー境界の温度依存には図3の見掛けの活性化エネルギー 2.8 eV を参考にしました。閾値、オフ角への外挿、島の形状と ES 障壁の強さは定性的な仮定です。</p><p>ES（エーリッヒ–シュヴェーベル）障壁は、吸着種が段差を降りる際の追加障壁です。模式図は強い障壁で上段側に取り残される場合を示します。段差の少ない試料の速度低下は、捕獲律速の仮説を選んだときに試せます。テラス核生成による取り込みも残す仮定です。表面の凹凸から転位密度や結晶性を定量評価することはできません。</p><p><a href="https://doi.org/10.1063/1.4892349">Perret et al., Applied Physics Letters 105, 051602 (2014), 図1–3</a> ／ <a href="https://arxiv.org/abs/1611.03121">GaN 成長の段差障壁を比較した運動学的モンテカルロ研究</a></p></details><details><summary>計算モデルと適用範囲</summary><p>GaN テンプレート上で一定条件の定常成長を仮定します。核生成、昇温、気相の寄生反応、高温での脱離、面内分布は計算に含めていません。</p><p><strong>圧力とガスの流れ</strong>　理想気体の定常流では、断面平均流速 u = ṅRTg / (PA)、滞留時間 τ = L / u です。総モル流量 ṅ、平均ガス温度 Tg、断面積 A、流路長 L を一定とし、絶対圧 P を変えます。R は気体定数です。基板温度と平均ガス温度は区別し、原料流量の変更分はキャリアガスで補う設定です。100 Torr を基準に、50 Torr では流速が2倍、滞留時間が半分になります。</p><p>表示粒子の投入頻度は原料流量で決まり、圧力では変わりません。基板に向かう軌道の割合は描画用に固定しています。排気数は条件変更後に排気口を通った表示粒子の数で、実際の分子数や排気量には換算できません。定常状態を初期画面とするため、短時間の集計には粒子の位置による差が出ます。</p><p><a href="https://doi.org/10.1149/2.0071603jss">Momose ら（2016）図4・5</a> は、GaN MOVPE で滞留時間を一定にするため、全圧に比例して総流量を調整しました。本モデルでは総流量を固定して比較します。<a href="https://doi.org/10.1016/j.jcrysgro.2005.10.084">Journal of Crystal Growth 287, 605–609（2006）</a> では反応器によって成長効率の圧力依存性が異なります。成長速度式に一律の圧力補正は加えていません。</p><p>加熱部の色・代表粒子の数・軌跡は相対表示です。気相では拡散係数 D が圧力に反比例する近似を使うと、同じ流路長での拡散幅は √(Dτ) に比例し、圧力の効果が相殺されます。粒子の上下動は加熱を示す演出です。表面移動は別の拡大尺度で描き、減圧時に移動幅が増す場合を仮定します。実際の表面移動距離は結晶面や表面状態などにも依存します。<a href="https://doi.org/10.1002/pssc.200674883">Ga 種の表面拡散の実験例</a></p><p>モデル式は R = C × F × k/(1+k) × V/(V+100) です。F は TMGa 流量（µmol/min）、V は NH₃ と TMGa のモル流量比です。表面反応と物質輸送の速度係数比 k = exp[(1.5 eV/kᴮ) × (1/1123.15 K − 1/T)] とし、T は絶対温度です。膜厚は R × 時間 (h) で求めます。</p><p>係数は学習用の仮定値です。1050 °C、TMGa 50 µmol/min、NH₃ 50 mmol/min で 2 µm/h となるよう C を設定しています。装置固有の予測には、流量・温度を変えた実測膜厚による校正が必要です。</p><p>参考文献　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7828268/">GaN の MOVPE 成長における温度と TMGa 流量の実験例</a></p></details></main>
+<script>
+const fields=[['temp','基板温度','°C',750,1100,5,1050],['ga','TMGa 流量','µmol/min',5,100,1,50],['nh','NH₃ 流量','mmol/min',5,150,1,50],['minutes','成長時間','min',5,120,5,60],['pressure','反応管圧力','Torr',20,300,5,100],['off','基板オフ角','°',0,2,0.05,0.15]];
+const el=id=>document.getElementById(id);
+for(const [id,title,unit,min,max,step,value] of fields){el('controls').insertAdjacentHTML('beforeend','<label for="'+id+'">'+title+'<output id="'+id+'Value"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">');el(id).addEventListener('input',render)}
+function efficiency(t){const k=Math.exp(1.5/8.617333262e-5*(1/1123.15-1/(t+273.15)));return k/(1+k)}
+function state(){const [t,g,n,m,p,off]=fields.map(([id])=>+el(id).value),v=n*1000/g,base=2*g/50*efficiency(t)/efficiency(1050)*(v/(v+100))/(1000/1100);const face=el('face').value, capture=el('capture').value, step=face==='c'?0.259:0.276, width=step/Math.tan(off*Math.PI/180); const length=60*efficiency(t)/efficiency(1050); const fraction=0.3+0.7*(-Math.expm1(-2*length/width)); const r=base*(capture==='limited'?fraction:1);return {t,g,n,m,p,v,r,h:r*m/60,face,off,width,step,capture}}
+let last=null,count=0;
+function render(){const s=state();for(const [id,,unit] of fields)el(id+'Value').textContent=el(id).value+' '+unit;
+el('speed').textContent=s.r.toFixed(3);el('thick').textContent=s.h.toFixed(3);el('ratio').textContent=s.v.toLocaleString('ja-JP',{maximumFractionDigits:1});
+}
+el('record').onclick=()=>{last=state();count++;el('record').textContent='記録済み（'+count+'件）・追加する';el('empty').hidden=true;el('history').hidden=false;const row=el('history').tBodies[0].insertRow(0);for(const x of [count,last.face+" / "+last.off+"°",last.capture==="limited"?"捕獲律速":"標準",last.t,last.g,last.n,last.m,last.p,last.v.toFixed(1),last.r.toFixed(3),last.h.toFixed(3)]){
+  const cell=row.insertCell();
+  cell.dataset.name=el('history').tHead.rows[0].cells[cell.cellIndex].textContent;
+  cell.textContent=x;
+}render()};for(const id of ['face','capture'])el(id).addEventListener('change',render);render();
+</script><script>
+const modeNames={flow:'ステップフロー',layers:'2次元・層状成長',islands:'3次元・多層島成長'};
+function surfaceCondition(){
+  const s=state();
+  let mode;
+    // Relative crossover estimate anchored between the observed regimes of sample B.
+    const invT=1/(s.t+273.15);
+    const logRatio=Math.log(s.r/.126)+2.8/8.617333262e-5*(invT-1/1022);
+    const edgeSpacing=Math.log(Math.min(5000,s.width)/79);
+    if(logRatio+2*edgeSpacing<0 && s.off>0)mode='flow';
+    else if(s.face==='m' && logRatio<2.8/8.617333262e-5*(1/760-1/1022))mode='layers';
+    else mode='islands';
+  const barrier=el('barrier').value;
+  const bias=barrier==='auto'?Math.min(.92,(s.face==='c'?.8:.35)*Math.exp((900-s.t)/800)):Number(barrier);
+  return {...s,mode,bias};
+}
+const gridX=84, gridY=30, side=360;
+function makeSurfaceCells({width,bias}){
+  const seeds=[];
+  for(let i=0;i<18;i++){
+    const y=(i*.61803399%1)*150;
+    let x=((i+.37)*.7548777%1)*side;
+    // Terrace height increases toward +x. Its descending ledge is on the left.
+    if(Number.isFinite(width)){
+      const edge=Math.floor(x/width)*width;
+      x=(1-bias)*x+bias*Math.min(side,edge+Math.min(width*.08,6));
+    }
+    seeds.push([x,y]);
+  }
+  const cells=[];let total=0;
+  for(let y=0;y<gridY;y++)for(let x=0;x<gridX;x++){
+    const px=(x+.5)*side/gridX,py=(y+.5)*150/gridY;
+    const d=Math.min(...seeds.map(([a,b])=>Math.hypot(px-a,py-b)));
+    const weight=.15+2*Math.exp(-d*d/220);
+    total+=weight;
+    cells.push({x,y,terrace:px/width,weight,d,rank:0});
+  }
+  [...cells].sort((a,b)=>a.d-b.d).forEach((cell,i)=>cell.rank=(i+.5)/cells.length);
+  for(const cell of cells)cell.weight*=cells.length/total;
+  return cells;
+}
+function surfaceHeight(c,layers,mode){
+    if(mode==='flow')return Math.floor(c.terrace+layers);
+    const initial=Math.floor(c.terrace);
+    if(mode==='layers')return initial+Math.floor(layers)+(c.rank<layers%1?1:0);
+    return initial+Math.floor(layers*c.weight+c.rank);
+}
+// Shared artwork for the legend, gas stream and surface tracers.
+function orb(c,x,y,r,color){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+}
+function expression(c,heat,phase){
+  c.save();
+  c.lineCap='round';
+  c.lineWidth=1.45;
+  c.strokeStyle='#392945';
+  c.fillStyle='#392945';
+  const blink=Math.cos(phase*1.3)>.985;
+  for(const sign of [-1,1]){
+    const x=sign*3.65;
+    orb(c,sign*5.6,2.45,1.15+heat*.72,heat<.32?'#c597ad':'#ff889b');
+    c.beginPath();
+    if(blink){
+      c.moveTo(x-1.3,-.3);c.lineTo(x+1.3,-.3);
+    }else if(heat<.32){
+      c.moveTo(x-1.6,-.7);c.quadraticCurveTo(x,1.35,x+1.6,-.7);
+      c.moveTo(x-sign*1.3,-3.25);c.lineTo(x+sign*1.35,-2.25);
+    }else if(heat>.69){
+      c.moveTo(x-1.5,.1);c.quadraticCurveTo(x,-3.8,x+1.5,.1);
+    }else{
+      orb(c,x,-.3,1.48,'#392945');orb(c,x-.35,-.8,.45,'white');
+      continue;
+    }
+    c.stroke();
+  }
+  c.beginPath();
+  if(heat<.32){
+    c.moveTo(-2,4);c.quadraticCurveTo(0,1.5,2,4);c.stroke();
+  }else if(heat>.69){
+    c.arc(0,1.25,3,0,Math.PI);c.closePath();c.fillStyle='#582c48';c.fill();
+    c.beginPath();c.arc(0,3.9,1.48,Math.PI,2*Math.PI);c.fillStyle='#ff95a1';c.fill();
+  }else{
+    c.arc(0,1.1,2,.2,Math.PI-.2);c.stroke();
+  }
+  c.restore();
+}
+function particle(c,kind,x,y,r,phase,heat){
+  c.save();c.translate(x,y);c.scale(r/10,r/10);
+  c.rotate(Math.sin(phase)*(.04+.15*heat));
+  const [base,edge]={ga:['#ffda79','#ab5a3b'],nh:['#9aeeff','#367aa7'],surface:['#d8baff','#745399']}[kind];
+  c.beginPath();
+  if(kind==='ga')c.arc(0,0,9.5,0,Math.PI*2);
+  if(kind==='nh'){
+    c.moveTo(-2.8,-9);c.quadraticCurveTo(0,-11.7,2.8,-9);
+    c.lineTo(9,-2.8);c.quadraticCurveTo(11.6,0,9,2.8);
+    c.lineTo(2.8,9);c.quadraticCurveTo(0,11.7,-2.8,9);
+    c.lineTo(-9,2.8);c.quadraticCurveTo(-11.6,0,-9,-2.8);c.closePath();
+  }
+  if(kind==='surface'){
+    c.moveTo(0,-11);c.bezierCurveTo(3,-7,10,-5,10,1);
+    c.bezierCurveTo(10,12,-10,12,-10,1);c.quadraticCurveTo(-10,-5,0,-11);
+  }
+  c.fillStyle=base;c.fill();c.strokeStyle=edge;c.lineWidth=1;c.stroke();
+  orb(c,-2.8,-5.6,1.55,'#ffffffbb');expression(c,heat,phase);c.restore();
+}
+function updateSymbols(heat){
+  for(const symbol of document.querySelectorAll('[data-kind]')){
+    const brush=symbol.getContext('2d');
+    brush.clearRect(0,0,96,96);
+    particle(brush,symbol.dataset.kind,48,48,41,1,heat);
+  }
+}
+for(const frog of document.querySelectorAll('.frog')){
+  const c=frog.getContext('2d');
+  c.scale(3,3);
+  for(const x of [17,43]){
+    orb(c,x,16,12,'#306c61');orb(c,x,16,10.5,'#91dda0');
+  }
+  c.beginPath();c.ellipse(30,29,27,18,0,0,Math.PI*2);c.fillStyle='#91dda0';c.fill();
+  c.strokeStyle='#306c61';c.lineWidth=1.5;c.stroke();
+  for(const x of [17,43]){
+    orb(c,x,16,10,'#91dda0');orb(c,x,16,7,'#fffef1');orb(c,x,16,4.5,'#30314d');orb(c,x-1.5,14.6,1.6,'white');
+    orb(c,x===17?12:48,29,3.5,'#ff9fa6');
+  }
+  c.fillStyle='#fff6d8';c.beginPath();c.ellipse(30,36,16,9,0,0,Math.PI*2);c.fill();
+  c.beginPath();c.arc(30,26,7,.25,Math.PI-.25);c.lineWidth=2;c.stroke();
+  c.fillStyle='#735ba9';c.beginPath();c.moveTo(21,40);c.lineTo(39,49);c.lineTo(39,40);c.lineTo(21,49);c.fill();
+  orb(c,30,44,3,'#ffcb6a');
+}
+function drawSurface(ctx3,cells,settings,elapsed){
+  const {step,r,mode,heat}=settings;
+  const thickness=r*1000*elapsed/3600,layers=thickness/step;
+  const heights=cells.map(c=>surfaceHeight(c,layers,mode));
+  const max=Math.max(...heights),min=Math.min(...heights);
+  const dz=Math.min(7,85/Math.max(1,max-min));
+  const point=(x,y,z)=>[92+5.7*x-1.9*y,67+2.5*y+.26*x-(z-(max+min)/2)*dz];
+  function tile(points,color){ctx3.beginPath();points.forEach(([x,y],i)=>i?ctx3.lineTo(x,y):ctx3.moveTo(x,y));ctx3.closePath();ctx3.fillStyle=color;ctx3.strokeStyle=color;ctx3.lineWidth=.65;ctx3.fill();ctx3.stroke()}
+  cells.forEach(({x,y},i)=>{
+    const z=heights[i],a=point(x,y,z),b=point(x+1,y,z),c=point(x+1,y+1,z),d=point(x,y+1,z);
+    const front=y===gridY-1?min-1:heights[i+gridX],right=x===gridX-1?min-1:heights[i+1];
+    if(right<z)tile([b,c,point(x+1,y+1,right),point(x+1,y,right)],'#605c9c');
+    if(front<z)tile([d,c,point(x+1,y+1,front),point(x,y+1,front)],'#637b9e');
+    const light=51+27*(z-min)/Math.max(1,max-min);
+    tile([a,b,c,d],'hsl('+ (178+((z%3)*4))+' 51% '+light+'%)');
+  });
+  // A few tracers show the residence on the upper side before step descent.
+  if(settings.width>0){
+    for(let i=0;i<8;i++){
+      const y=2+(i*3.7)%26;
+      const period=Math.min(gridX,settings.width*gridX/side);
+      const edge=Math.floor((8+i*9)/period)*period;
+      const phase=(elapsed*.43+i*.381)%1;
+      const pressureScale=Math.sqrt(100/settings.p);
+      const offset=Math.max(0,phase-settings.bias*.78)*Math.min(8*pressureScale,period*.7);
+      const x=settings.width<side?edge+0.55+offset:5+i*10+offset*.5;
+      if(x>=gridX)continue;
+      const z=heights[Math.floor(y)*gridX+Math.floor(x)];
+      const [cx,cy]=point(x,y,z);
+      const bounce=heat*4*Math.abs(Math.sin(elapsed*(1+heat*4)+i));
+      particle(ctx3,'surface',cx,cy-10-bounce,10,elapsed*(.45+heat*2)+i,heat);
+    }
+  }
+  ctx3.fillStyle='#d8edef';ctx3.font=el('reactor').clientWidth<500?'23px sans-serif':'16px sans-serif';particle(ctx3,'surface',550,235,12,1,heat);ctx3.fillText('Ga 種',570,243);ctx3.fillText('視野 360 × 150 nm　｜　高さ方向を強調',24,243);
+  return {thickness,layers};
+}
+
+</script><script>
+(() => {
+  const canvas = el('reactor');
+  const ctx = canvas.getContext('2d');
+  const ga = '#ffcc70', nh = '#77dfeb', surface = '#c29aff';
+  const toggle = el('pause');
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seconds = 0, prev = 0, frame = 0;
+  let current, surfaceCells, growthStart=0;
+  const inset=document.createElement('canvas');
+  inset.width=680;inset.height=260;
+  const insetCtx=inset.getContext('2d');
+  let lastSurfaceTime=-1;
+  const frac = x => x - Math.floor(x);
+  function path(points, color, width = 1) {
+    ctx.beginPath();
+    points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  }
+  function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+  function pill(x,y,w,h,color){
+    ctx.beginPath();ctx.roundRect(x,y,w,h,Math.min(h/2,22));
+    ctx.fillStyle=color;ctx.fill();
+  }
+  function label(text,x,y,color='#d5e6eb'){
+    ctx.fillStyle=color;ctx.font=canvas.clientWidth<500?'23px sans-serif':'16px sans-serif';ctx.fillText(text,x,y);
+  }
+  function draw(){
+    const {t,p,g,n,r,step,mode,bias}=current;
+    const heat=current.heat;
+    const age=seconds-growthStart;
+    // Ideal gas at fixed total molar flow, mean gas temperature and area.
+    const speed=100/p;
+    let exhausted=0;
+    const diffusion=((t+273.15)/1023.15)**0.875;
+
+    const heater='rgb('+[Math.round(107+148*heat),Math.round(95-49*heat),Math.round(93-58*heat)].join(',')+')';
+    const scale=canvas.width/660;
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.clearRect(0,0,660,555);
+    label('ガス入口',5,46);label('加熱部',246,25);label(t+' °C',345,25,'#ffbe9b');label('排気',605,46);
+    path([[6,112],[43,112],[34,106]],'#93bfc9',2);
+    path([[594,80],[656,80]],'#c4b9e9',2);
+    path([[594,150],[656,150]],'#c4b9e9',2);
+    path([[610,64],[650,64],[641,58]],'#f7deaa',2);
+    const tube=ctx.createLinearGradient(0,58,0,179);
+    tube.addColorStop(0,'#c7c0ea');tube.addColorStop(.12,'#655e91');tube.addColorStop(.65,'#474673');tube.addColorStop(1,'#928ebf');
+    rect(58,58,535,120,tube);
+    for(const x of [58,593]){ctx.beginPath();ctx.ellipse(x,118,10,60,0,0,Math.PI*2);ctx.strokeStyle='#a7c2c9';ctx.stroke()}
+    for(const y of [58,178])path([[58,y],[593,y]],'#aac4cc',2);
+    ctx.save();ctx.shadowColor=heater;ctx.shadowBlur=3+heat*19;
+    for(const y of [43,184])pill(198,y,257,10,heater);
+    ctx.restore();
+    for(let x=202;x<454;x+=13)for(const y of [43,184])rect(x,y,2,10,'#15232c77');
+    pill(238,157,179,13,'#a295c5');pill(248,151,159,6,surface);
+    function stream(flow,max,color,diamond){
+      const count=Math.ceil(flow/max*80);
+      for(let i=0;i<count;i++){
+        const a=frac(i*.61803399+(diamond?.381:0));
+        const b=frac(i*.75487766+(diamond?.73:.11));
+        // Fixed inlet cadence. Each lane may hold several tracers at high pressure.
+        const adsorb=frac(i*.41421356+(diamond?.15:.08))<.32;
+        const end=adsorb?253+146*b:678;
+        const spacing=616*speed;
+        const cycles=age/8+a;
+        if(!adsorb){
+          const crossing=(593-62)/spacing;
+          exhausted+=Math.floor(cycles-crossing)-Math.floor(a-crossing);
+        }
+        for(let dx=frac(cycles)*spacing;dx<end-62;dx+=spacing){
+        const x=62+dx;
+        const u=dx/(end-62);
+        const center=84+48*b;
+        const fluct=(Math.sin(14*u+a*17)+.55*Math.sin(27*u+b*22))*6.8*diffusion;
+        let y=center+fluct;
+        if(adsorb){const d=Math.max(0,(u-.4)/.6);y=y*(1-d*d)+150*d*d}
+        y=Math.min(148,Math.max(65,y));
+        if(x>555){
+          const blend=Math.min(1,(x-555)/38);
+          y+=(100+28*b-y)*blend;
+        }
+        if(i%5===0){
+          const radius=canvas.clientWidth<500?15:12;
+          faces.push({x,y:Math.max(74,Math.min(137,y)),radius,diamond,phase:seconds*(.45+heat*3)+i+(diamond?1:0)});
+        }else{
+          orb(ctx,x,y,2.4+1.2*b,color);
+          orb(ctx,x-.9,y-.9,.9,'#fffd');
+        }
+        }
+      }
+    }
+    const faces=[];
+    stream(g,100,ga,false);stream(n,150,nh,true);
+    const drawn=[];
+    for(const f of faces){
+      const crowded=drawn.some(other=>Math.hypot(other.x-f.x,other.y-f.y)<f.radius*1.85);
+      if(crowded)orb(ctx,f.x,f.y,3,f.diamond?nh:ga);
+      else{
+        particle(ctx,f.diamond?'nh':'ga',f.x,f.y,f.radius,f.phase,heat);
+        drawn.push(f);
+      }
+    }
+    const countText='排気 '+exhausted+' 個';
+    if(el('exitCount').textContent!==countText)el('exitCount').textContent=countText;
+    label('石英管',68,208);path([[110,192],[124,179]],'#9db8c1');
+    label('GaN 基板',470,207);path([[463,197],[431,159],[410,155]],'#b99ce0');
+    path([[328,159],[328,212],[264,225]],'#c3a2e4');
+    pill(0,226,660,329,'#282848');
+    label('基板表面の立体拡大図',15,255);
+    label(modeNames[current.mode],337,255,current.mode==='islands'?'#ffd093':'#9af1df');
+    if(lastSurfaceTime<0 || age-lastSurfaceTime>=0.08){
+      const factor=inset.width/680;
+      insetCtx.setTransform(factor,0,0,factor,0,0);
+      insetCtx.clearRect(0,0,680,260);
+      drawSurface(insetCtx,surfaceCells,current,age);
+      lastSurfaceTime=age;
+    }
+    ctx.drawImage(inset,0,264,660,252);
+    label(p+' Torr  ｜  '+r.toFixed(3)+' µm/h  ｜  平均膜厚 '+(age*r/3.6).toFixed(2)+' nm',16,542);
+
+  }
+  function tick(now){
+    if(!prev || now-prev>=32){
+      if(prev) seconds+=Math.min(.15,(now-prev)/1000);
+      prev=now;
+      draw();
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function playback(){
+    cancelAnimationFrame(frame);prev=0;toggle.textContent=paused?'再生':'一時停止';
+    draw();if(!paused&&!document.hidden)frame=requestAnimationFrame(tick);
+  }
+  toggle.onclick=()=>{paused=!paused;playback()};
+  document.addEventListener('visibilitychange',playback);
+  function applyConditions(){
+    current=surfaceCondition();
+    el('flowRatios').textContent='平均流速 ×'+(100/current.p).toFixed(2)+'　滞留時間 ×'+(current.p/100).toFixed(2);
+    current.heat=(current.t-750)/350;
+    updateSymbols(current.heat);
+    surfaceCells=makeSurfaceCells(current);
+    lastSurfaceTime=-1;
+    growthStart=seconds;
+    const is3D=current.mode==='islands';
+    const verdict=is3D?'3次元成長しやすい':'3次元成長しにくい';
+    const detail={islands:'下の層が埋まる前に、島の上に次の島が積み重なります。',layers:'一層分の島が横へ広がり、合体して表面を埋めます。',flow:'既存の段差が横に進み、平らなテラスが保たれます。'}[current.mode];
+    el('liveMode').dataset.islands=String(is3D);
+    el('verdict').textContent=verdict;
+    el('shortMode').textContent='推定 · '+modeNames[current.mode].replace('3次元・','').replace('2次元・','');
+    el('modeDetail').textContent=modeNames[current.mode]+'　｜　'+detail;
+    canvas.setAttribute('aria-label','反応管と基板表面の立体図。模式推定：'+verdict+'。'+detail);
+    draw();
+  }
+  el('controls').addEventListener('input',applyConditions);
+  for(const id of ['face','capture','barrier'])el(id).addEventListener('change',applyConditions);
+  el('advanceReactor').onclick=()=>{seconds+=10;draw()};
+  applyConditions();
+  new ResizeObserver(()=>{const w=Math.round(canvas.clientWidth*(devicePixelRatio||1));inset.width=Math.max(1,w);inset.height=Math.ceil(inset.width*260/680);lastSurfaceTime=-1;canvas.width=w;canvas.height=Math.round(w*555/660);draw()}).observe(canvas);
+  playback();
+})();
+
+</script><script>
+(() => {
+  const compact=matchMedia('(max-width:760px)');
+  const groupMap={
+    thermal:['temp','pressure'],feed:['ga','nh'],
+    wafer:['face','off'],extra:['minutes','capture','barrier']
+  };
+  const buttons=el('groups').querySelectorAll('button');
+  const rows=new Map();
+  let selected='thermal';
+  const advance=el('advanceReactor');
+  const reactor=el('reactor');
+  for(const id of Object.values(groupMap).flat()){
+    const input=el(id);
+    const label=document.querySelector('label[for="'+id+'"]');
+    const row=document.createElement('div');
+    label.before(row);
+    row.append(label,input);
+    rows.set(id,row);
+    if(input.type!=='range') continue;
+    const track=document.createElement('div');
+    track.className='rangeRow';
+    row.append(track);
+    const title=label.firstChild.textContent;
+    const minus=document.createElement('button');
+    const plus=document.createElement('button');
+    track.append(minus,input,plus);
+    for(const btn of [minus,plus]){
+      const up=btn===plus;
+      btn.type='button';
+      btn.className='adjust';
+      btn.textContent=up?'＋':'−';
+      btn.setAttribute('aria-label',title+(up?'を増やす':'を減らす'));
+      btn.onclick=()=>{
+        if(up)input.stepUp();
+        else input.stepDown();
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+    }
+    function update(){
+      const progress=(input.valueAsNumber-input.min)/(input.max-input.min);
+      input.style.setProperty('--progress',progress*100+'%');
+      minus.disabled=progress<=0;
+      plus.disabled=progress>=1;
+    }
+    input.addEventListener('input',update);
+    update();
+  }
+  function arrange(){
+    for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn.dataset.group===selected));
+    for(const [id,row] of rows){
+      const visible=!compact.matches || groupMap[selected].includes(id);
+      row.toggleAttribute('data-inactive',!visible);
+      row.toggleAttribute('data-active',visible);
+    }
+    if(compact.matches)el('pause').after(advance);
+    else reactor.after(advance);
+  }
+  buttons.forEach(btn=>btn.onclick=()=>{selected=btn.dataset.group;arrange()});
+  compact.addEventListener('change',arrange);
+  arrange();
+})();
+</script></html>
