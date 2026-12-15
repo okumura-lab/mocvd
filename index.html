@@ -1,12 +1,12 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>アルゴのGaN成長室</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#162e39;font:16px/1.6 "Inter","Hiragino Sans",sans-serif}header{background:#102f3e;color:white;padding:18px max(5vw,20px);font-weight:700;letter-spacing:.04em}header span{color:#82edd3;margin-right:12px}main{max-width:1220px;margin:auto;padding:35px 4vw}h1{font-size:clamp(30px,4vw,50px);letter-spacing:-.05em;margin:0}h2{font-size:20px;margin:0 0 20px}p{margin:6px 0 24px;color:#4b6571}.layout{display:grid;grid-template-columns:minmax(260px, .78fr) 1.6fr;gap:18px}section,details{background:white;border:1px solid #d2dfe3;border-radius:14px;padding:24px;margin-bottom:18px}label{display:block;font-weight:650;font-size:15px;margin:17px 0 4px}input{accent-color:#057d77;width:100%}output{float:right;font-variant-numeric:tabular-nums;color:#006e69}button{font:inherit;padding:10px 18px;background:#086d69;color:white;border:0;border-radius:8px;cursor:pointer;margin-top:18px}button:hover{background:#075951}.chart{background:#102f3e;color:white;padding:24px}.metrics{display:flex;gap:22px;flex-wrap:wrap}.metrics small{color:#415d67;display:block}.metrics b{font:600 clamp(24px,3vw,38px)/1.4 sans-serif;color:#08726d}.metrics i{font:14px sans-serif;margin-left:4px}canvas{display:block;width:100%;height:250px;margin-top:16px}.legend{color:#a5eedb;font-size:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{padding:8px;text-align:right;border-bottom:1px solid #dce6ea}th:first-child,td:first-child{text-align:left}summary{cursor:pointer;font-weight:bold}details p{margin:12px 0}a{color:#076c65}#empty{margin:0}@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding:22px 15px}.layout section{margin-bottom:0}.layout{margin-bottom:18px}.chart,section{padding:18px}}
-.reactor{background:#102934;color:#fff;min-width:0}.reactorTop{display:flex;align-items:center;justify-content:space-between;gap:8px}.reactorTop h2{margin:0}.reactorTop button{margin:0;padding:5px 12px;background:#254653;border:1px solid #64818b;font-size:14px}.reactor canvas{height:auto;aspect-ratio:660/555;margin:12px 0}.key{display:flex;gap:16px;flex-wrap:wrap;color:#dfedef;font-size:14px}.ga{color:#ffcb67}.nh{color:#7fe3ed}.surface{color:#c6a3ff}.reactor p{color:#c5d6dc;font-size:14px;margin:14px 0 0}.chart{margin-top:0}button:focus-visible{outline:3px solid #ffc360}@media(max-width:760px){.reactor{grid-row:1}.layout{gap:10px}} select{font:inherit;border:1px solid #adbec5;border-radius:6px;padding:8px;background:white;color:#16333e;max-width:100%}.surfaceGrid{display:grid;grid-template-columns:minmax(215px,1fr) 2fr;gap:24px}.surfaceView{background:#102f3e;border-radius:10px;padding:16px;color:white;min-width:0}.surfaceView canvas{aspect-ratio:2.6;height:auto;margin:0}.surfaceView strong{color:#95efde}.surfaceView label{color:white}.surfaceView output{color:#a2f1d7}.surfaceView p{color:#c4d7de;margin:8px 0}.surfaceView button{margin:8px 8px 0 0}.surfaceGrid p{font-size:14px}.surfaceGrid select{width:100%}@media(max-width:700px){.surfaceGrid{grid-template-columns:1fr}} #liveMode{margin:16px 0 0;padding:10px 15px;border-left:4px solid #7be0d4;background:#20414c}#liveMode strong,#liveMode #modeDetail{display:block}#liveMode strong{font-size:clamp(20px,2vw,29px);color:#9af1df}#liveMode small{color:#d4e3e9}#liveMode[data-islands=true]{border-color:#ffbc76;background:#483937}#liveMode[data-islands=true] strong{color:#ffd093}#advanceReactor{margin:0 0 14px;padding:5px 14px;background:#254653;border:1px solid #64818b} 
+.reactor{background:#102934;color:#fff;min-width:0}.reactorTop{display:flex;align-items:center;justify-content:space-between;gap:8px}.reactorTop h2{margin:0}.reactorTop button{margin:0;padding:5px 12px;background:#254653;border:1px solid #64818b;font-size:14px}.reactor canvas{height:auto;aspect-ratio:660/555;margin:12px 0}.key{display:flex;gap:16px;flex-wrap:wrap;color:#dfedef;font-size:14px}.ga{color:#ffcb67}.nh{color:#7fe3ed}.surface{color:#c6a3ff}.reactor p{color:#c5d6dc;font-size:14px;margin:14px 0 0}.chart{margin-top:0}button:focus-visible{outline:3px solid #ffc360}@media(max-width:760px){.reactor{grid-row:1}.layout{gap:10px}} select{font:inherit;border:1px solid #adbec5;border-radius:6px;padding:8px;background:white;color:#16333e;max-width:100%}.surfaceGrid{display:grid;grid-template-columns:minmax(215px,1fr) 2fr;gap:24px}.surfaceView{background:#102f3e;border-radius:10px;padding:16px;color:white;min-width:0}.surfaceView canvas{aspect-ratio:2.6;height:auto;margin:0}.surfaceView strong{color:#95efde}.surfaceView label{color:white}.surfaceView output{color:#a2f1d7}.surfaceView p{color:#c4d7de;margin:8px 0}.surfaceView button{margin:8px 8px 0 0}.surfaceGrid p{font-size:14px}.surfaceGrid select{width:100%}@media(max-width:700px){.surfaceGrid{grid-template-columns:1fr}} #liveMode{margin:16px 0 0;padding:10px 15px;border-left:4px solid #7be0d4;background:#20414c}#liveMode strong,#liveMode #modeDetail{display:block}#liveMode strong{font-size:clamp(20px,2vw,29px);color:#9af1df}#liveMode small{color:#d4e3e9}#liveMode[data-islands=true]{border-color:#ffbc76;background:#483937}#liveMode[data-islands=true] strong{color:#ffd093}
 .mobileOnly,.adjust,#groups{display:none}
 section,.layout>*{min-width:0}
 #record{display:block}
 @media(max-width:760px){
-  header,main>p,.settings>h2,.reactorTop h2,#liveMode small,#liveMode #modeDetail,.reactor>p{display:none}
+  header,main>p,.reactorTop h2,#liveMode small,#liveMode #modeDetail,.reactor>p{display:none}
   body{background:#edf2f4}
   main{padding:0 0 max(12px,env(safe-area-inset-bottom))}
   main>h1{display:none}
@@ -17,7 +17,7 @@ section,.layout>*{min-width:0}
   .reactorTop{justify-content:flex-start;gap:5px}
   .reactorTop b{margin-right:auto;font-size:16px;line-height:1.15}
   button,select{touch-action:manipulation;min-height:44px;font-size:16px}
-  .reactorTop button,#advanceReactor{font-size:14px;margin:0;padding:4px 9px}
+
   #liveMode{margin:4px 0;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
   #liveMode strong{font-size:16px}
   #liveMode .mobileOnly{font-size:13px}
@@ -39,9 +39,9 @@ section,.layout>*{min-width:0}
   input[type=range]::-moz-range-track{height:7px;background:#d8e3e6}
   .settings [data-inactive]{display:none}
   #record{width:100%;margin-top:10px;padding:6px}
-  
-  
-  
+
+
+
   main>section,details{margin:8px;padding:12px;border-radius:10px;overflow-wrap:anywhere}
   h2{font-size:17px;margin:0 0 6px}
   .metrics{gap:10px;justify-content:space-between}
@@ -58,7 +58,7 @@ section,.layout>*{min-width:0}
 @media(max-width:355px){
   .reactorTop b{font-size:14px}
   #groups button{letter-spacing:-.04em}
-  .reactorTop button,#advanceReactor{padding:4px 6px;font-size:13px}
+
   .key{gap:3px 6px}
   #liveMode strong{font-size:14px}
   #liveMode .mobileOnly{font-size:12px}
@@ -86,7 +86,7 @@ select{background:#f8f4ff;border:1px solid #dcd3ef;color:#463869}
 input{accent-color:var(--violet)}output,.metrics b{color:#6d4ea3}
 .reactor{background:#39355b;border:3px solid #514973;border-radius:25px;box-shadow:0 5px 0 #cfc2d7;color:#fffefa}
 .reactor h2{color:#fff5d8}.reactor p,.key{color:#f1e9ff}
-.reactorTop button,#advanceReactor{background:#fbe0ef;color:#553756;border:1px solid #ffeff5;box-shadow:0 3px 0 #bc89af}
+
 #liveMode{background:#d5f5eb;color:#2f544e;border:0;border-radius:16px}
 #liveMode small,#liveMode strong{color:#196058}
 #liveMode[data-islands=true]{background:#ffe1bb;color:#73421d}
@@ -98,7 +98,7 @@ input{accent-color:var(--violet)}output,.metrics b{color:#6d4ea3}
  header{display:none}
  .reactorTop b{color:#fff4d2}.reactor{border:0;border-radius:0 0 20px 20px}
  .settings{border-radius:18px!important}.layout{gap:6px}
- .reactorTop button,#advanceReactor{padding:4px 7px;font-size:14px}
+
  #groups{background:#f1ebff;border-radius:15px}#groups button{box-shadow:none;color:#504476}
  #groups button[aria-pressed=true]{background:#6b55ac;color:white}
  .adjust{background:#eee6ff;color:#634a98;box-shadow:0 2px 0 #d2c1ed}
@@ -107,17 +107,19 @@ input{accent-color:var(--violet)}output,.metrics b{color:#6d4ea3}
  .reactor canvas#reactor{margin:5px auto}
  main>section,details{border-radius:16px}
 }
-@media(max-width:355px){.reactorTop button,#advanceReactor{font-size:12px;padding:4px 5px}.key{gap:2px 4px}.key canvas{width:19px;height:19px}}
+@media(max-width:355px){.key{gap:2px 4px}.key canvas{width:19px;height:19px}}
 .flowInfo{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:13px;color:#eee7ff;margin:0 0 8px}.flowInfo b{font-size:16px;color:#ffdf95;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.flowInfo{justify-content:center;font-size:12px;margin:0 0 4px}.flowInfo b{font-size:14px}}
 header h1{font-size:clamp(24px,2.5vw,32px);color:inherit;letter-spacing:.02em}
 .reactorTop{justify-content:flex-end}
+@media(min-width:761px){.reactorTop{display:none}.advice:first-of-type,.reactorTop+.advice{margin-top:0}}
 .advice{display:flex;align-items:center;gap:16px;margin:12px 0}
 .advice .frog{flex:none;width:78px;height:auto;aspect-ratio:180/156;margin:0}
 #liveMode{position:relative;flex:1;margin:0}
 #liveMode:before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:13px;height:18px;background:inherit;clip-path:polygon(0 50%,100% 0,100% 100%)}
 @media(max-width:760px){
  main{padding-top:0}
+ .reactorTop b{padding:6px 0;font-size:17px}
  .reactorTop{flex-wrap:wrap}
  .reactorTop b{font-size:clamp(13px,4.1vw,17px);white-space:nowrap}
  .advice{gap:12px;margin:5px 0}
@@ -127,12 +129,12 @@ header h1{font-size:clamp(24px,2.5vw,32px);color:inherit;letter-spacing:.02em}
 }
 @media(max-width:355px){.reactorTop{gap:3px}.reactorTop b{font-size:12px}}
 </style>
-<header><h1>アルゴのGaN成長室</h1></header><main><p>MOCVD の成長条件を変えて、成長速度と膜厚の変化を調べます。</p>
-<div class="layout"><section class="settings"><h2>成長条件</h2>
-<div id="groups" role="group" aria-label="成長条件の切り替え">
+<header><h1>アルゴのGaN成長室</h1></header><main>
+<div class="layout"><section class="settings"><h2>MOCVD成長条件</h2>
+<div id="groups" role="group" aria-label="MOCVD成長条件の切り替え">
 <button data-group="thermal">温度・圧力</button><button data-group="feed">原料流量</button>
 <button data-group="wafer">面・角度</button><button data-group="extra">時間・設定</button>
-</div><label for="face">基板面</label><select id="face"><option value="c">+c 面 (0001)</option><option value="m">m 面 (10−10)</option></select><div id="controls"></div><label for="capture">成長速度モデル</label><select id="capture"><option value="supply">従来の供給・表面反応モデル</option><option value="limited">ステップ捕獲で律速する場合（仮説）</option></select><label for="barrier">段差を降りるときの ES 障壁</label><select id="barrier"><option value="auto">面・温度による模式推定</option><option value="0">弱い場合と比較</option><option value="1">強い場合と比較</option></select><button id="record">この条件を記録</button></section><section class="reactor"><div class="reactorTop"><b class="mobileOnly">アルゴのGaN成長室</b><button type="button" id="pause"></button></div><div class="advice"><canvas class="frog" width="180" height="156" aria-hidden="true"></canvas><div id="liveMode" aria-live="polite"><small>現在のリアクタ条件による模式推定</small><strong id="verdict"></strong><span class="mobileOnly" id="shortMode"></span><span id="modeDetail"></span></div></div><canvas id="reactor" role="img" aria-label="横型反応管内の気相輸送と基板上の表面移動を示す模式図"></canvas><button type="button" id="advanceReactor">10秒進める</button><div class="flowInfo"><b id="flowRatios"></b><span>100 Torr 比・総モル流量一定</span></div><div class="flowInfo"><b id="exitCount"></b><span>条件変更後に排気口を通った表示粒子の累計</span></div><div class="key"><span><canvas data-kind="ga" width="96" height="96" aria-hidden="true"></canvas> TMGa 由来種</span><span><canvas data-kind="nh" width="96" height="96" aria-hidden="true"></canvas> NH₃ 由来種</span><span><canvas data-kind="surface" width="96" height="96" aria-hidden="true"></canvas> 表面の Ga 種</span></div><p>圧力を下げるとガスは速く流れ、管内にとどまる時間が短くなります。供給量が同じなら、管内にいる粒子は減ります。</p></section></div><section><h2>計算結果</h2><div class="metrics"><div><small>最終膜厚</small><b id="thick"></b><i>µm</i></div><div><small>成長速度</small><b id="speed"></b><i>µm/h</i></div><div><small>V/III モル比</small><b id="ratio"></b></div></div></section><section><h2>実験記録</h2><p id="empty">「この条件を記録」を押すと、成長条件と計算結果を比較できます。</p><div class="scroll"><table hidden id="history"><thead><tr><th>実験</th><th>面 / オフ角</th><th>速度モデル</th><th>温度 (°C)</th><th>TMGa (µmol/min)</th><th>NH₃ (mmol/min)</th><th>時間 (min)</th><th>圧力 (Torr)</th><th>V/III</th><th>速度 (µm/h)</th><th>膜厚 (µm)</th></tr></thead><tbody></tbody></table></div></section>
+</div><label for="face">基板面</label><select id="face"><option value="c">+c 面 (0001)</option><option value="m">m 面 (10−10)</option></select><div id="controls"></div><label for="capture">成長速度モデル</label><select id="capture"><option value="supply">従来の供給・表面反応モデル</option><option value="limited">ステップ捕獲で律速する場合（仮説）</option></select><label for="barrier">段差を降りるときの ES 障壁</label><select id="barrier"><option value="auto">面・温度による模式推定</option><option value="0">弱い場合と比較</option><option value="1">強い場合と比較</option></select><button id="record">この条件を記録</button></section><section class="reactor"><div class="reactorTop"><b class="mobileOnly">アルゴのGaN成長室</b></div><div class="advice"><canvas class="frog" width="180" height="156" aria-hidden="true"></canvas><div id="liveMode" aria-live="polite"><strong id="verdict"></strong><span class="mobileOnly" id="shortMode"></span><span id="modeDetail"></span></div></div><canvas id="reactor" role="img" aria-label="横型反応管内の気相輸送と基板上の表面移動を示す模式図"></canvas><div class="flowInfo"><b id="flowRatios"></b></div><div class="flowInfo"><b id="exitCount"></b><span>条件変更後に排気口を通った表示粒子の累計</span></div><div class="key"><span><canvas data-kind="ga" width="96" height="96" aria-hidden="true"></canvas> TMGa 由来種</span><span><canvas data-kind="nh" width="96" height="96" aria-hidden="true"></canvas> NH₃ 由来種</span><span><canvas data-kind="surface" width="96" height="96" aria-hidden="true"></canvas> 表面の Ga 種</span></div><p>圧力を下げるとガスは速く流れ、管内にとどまる時間が短くなります。供給量が同じなら、管内にいる粒子は減ります。</p></section></div><section><h2>計算結果</h2><div class="metrics"><div><small>最終膜厚</small><b id="thick"></b><i>µm</i></div><div><small>成長速度</small><b id="speed"></b><i>µm/h</i></div><div><small>V/III モル比</small><b id="ratio"></b></div></div></section><section><h2>実験記録</h2><p id="empty">「この条件を記録」を押すと、成長条件と計算結果を比較できます。</p><div class="scroll"><table hidden id="history"><thead><tr><th>実験</th><th>面 / オフ角</th><th>速度モデル</th><th>温度 (°C)</th><th>TMGa (µmol/min)</th><th>NH₃ (mmol/min)</th><th>時間 (min)</th><th>圧力 (Torr)</th><th>V/III</th><th>速度 (µm/h)</th><th>膜厚 (µm)</th></tr></thead><tbody></tbody></table></div></section>
 <details><summary>論文データと模式図の読み方</summary><p>Perret らの図1・2から、代表的な温度と成長モードを採用しました。TEGa 0.35 µmol/min、NH₃ 2.7 slpm、267 mbar、65秒の測定で、平均速度は 0.35 Å/s（0.126 µm/h）です。+c 面はオフ角0.15°、m 面は0.20°。m 面では714 Kで多層島、892 Kで層状成長、1109 Kでステップフローが観測されています。</p><p>自由条件ではテラス幅 W = 段差高さ / tan(オフ角) と、温度・成長速度から推定する核間隔を比較します。m 面のステップフロー境界の温度依存には図3の見掛けの活性化エネルギー 2.8 eV を参考にしました。閾値、オフ角への外挿、島の形状と ES 障壁の強さは定性的な仮定です。</p><p>ES（エーリッヒ–シュヴェーベル）障壁は、吸着種が段差を降りる際の追加障壁です。模式図は強い障壁で上段側に取り残される場合を示します。段差の少ない試料の速度低下は、捕獲律速の仮説を選んだときに試せます。テラス核生成による取り込みも残す仮定です。表面の凹凸から転位密度や結晶性を定量評価することはできません。</p><p><a href="https://doi.org/10.1063/1.4892349">Perret et al., Applied Physics Letters 105, 051602 (2014), 図1–3</a> ／ <a href="https://arxiv.org/abs/1611.03121">GaN 成長の段差障壁を比較した運動学的モンテカルロ研究</a></p></details><details><summary>計算モデルと適用範囲</summary><p>GaN テンプレート上で一定条件の定常成長を仮定します。核生成、昇温、気相の寄生反応、高温での脱離、面内分布は計算に含めていません。</p><p><strong>圧力とガスの流れ</strong>　理想気体の定常流では、断面平均流速 u = ṅRTg / (PA)、滞留時間 τ = L / u です。総モル流量 ṅ、平均ガス温度 Tg、断面積 A、流路長 L を一定とし、絶対圧 P を変えます。R は気体定数です。基板温度と平均ガス温度は区別し、原料流量の変更分はキャリアガスで補う設定です。100 Torr を基準に、50 Torr では流速が2倍、滞留時間が半分になります。</p><p>表示粒子の投入頻度は原料流量で決まり、圧力では変わりません。基板に向かう軌道の割合は描画用に固定しています。排気数は条件変更後に排気口を通った表示粒子の数で、実際の分子数や排気量には換算できません。定常状態を初期画面とするため、短時間の集計には粒子の位置による差が出ます。</p><p><a href="https://doi.org/10.1149/2.0071603jss">Momose ら（2016）図4・5</a> は、GaN MOVPE で滞留時間を一定にするため、全圧に比例して総流量を調整しました。本モデルでは総流量を固定して比較します。<a href="https://doi.org/10.1016/j.jcrysgro.2005.10.084">Journal of Crystal Growth 287, 605–609（2006）</a> では反応器によって成長効率の圧力依存性が異なります。成長速度式に一律の圧力補正は加えていません。</p><p>加熱部の色・代表粒子の数・軌跡は相対表示です。気相では拡散係数 D が圧力に反比例する近似を使うと、同じ流路長での拡散幅は √(Dτ) に比例し、圧力の効果が相殺されます。粒子の上下動は加熱を示す演出です。表面移動は別の拡大尺度で描き、減圧時に移動幅が増す場合を仮定します。実際の表面移動距離は結晶面や表面状態などにも依存します。<a href="https://doi.org/10.1002/pssc.200674883">Ga 種の表面拡散の実験例</a></p><p>モデル式は R = C × F × k/(1+k) × V/(V+100) です。F は TMGa 流量（µmol/min）、V は NH₃ と TMGa のモル流量比です。表面反応と物質輸送の速度係数比 k = exp[(1.5 eV/kᴮ) × (1/1123.15 K − 1/T)] とし、T は絶対温度です。膜厚は R × 時間 (h) で求めます。</p><p>係数は学習用の仮定値です。1050 °C、TMGa 50 µmol/min、NH₃ 50 mmol/min で 2 µm/h となるよう C を設定しています。装置固有の予測には、流量・温度を変えた実測膜厚による校正が必要です。</p><p>参考文献　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7828268/">GaN の MOVPE 成長における温度と TMGa 流量の実験例</a></p></details></main>
 <script>
 const fields=[['temp','基板温度','°C',750,1100,5,1050],['ga','TMGa 流量','µmol/min',5,100,1,50],['nh','NH₃ 流量','mmol/min',5,150,1,50],['minutes','成長時間','min',5,120,5,60],['pressure','反応管圧力','Torr',20,300,5,100],['off','基板オフ角','°',0,2,0.05,0.15]];
@@ -311,7 +313,7 @@ function drawSurface(ctx3,cells,settings,elapsed){
       particle(ctx3,'surface',cx,cy-10-bounce,10,elapsed*(.45+heat*2)+i,heat);
     }
   }
-  ctx3.fillStyle='#d8edef';ctx3.font=el('reactor').clientWidth<500?'23px sans-serif':'16px sans-serif';particle(ctx3,'surface',550,235,12,1,heat);ctx3.fillText('Ga 種',570,243);ctx3.fillText('視野 360 × 150 nm　｜　高さ方向を強調',24,243);
+  ctx3.fillStyle='#d8edef';ctx3.font=el('reactor').clientWidth<500?'23px sans-serif':'16px sans-serif';particle(ctx3,'surface',550,235,12,1,heat);ctx3.fillText('Ga 種',570,243);
   return {thickness,layers};
 }
 
@@ -320,8 +322,6 @@ function drawSurface(ctx3,cells,settings,elapsed){
   const canvas = el('reactor');
   const ctx = canvas.getContext('2d');
   const ga = '#ffcc70', nh = '#77dfeb', surface = '#c29aff';
-  const toggle = el('pause');
-  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let seconds = 0, prev = 0, frame = 0;
   let current, surfaceCells, growthStart=0;
   const inset=document.createElement('canvas');
@@ -423,8 +423,7 @@ function drawSurface(ctx3,cells,settings,elapsed){
     label('GaN 基板',470,207);path([[463,197],[431,159],[410,155]],'#b99ce0');
     path([[328,159],[328,212],[264,225]],'#c3a2e4');
     pill(0,226,660,329,'#282848');
-    label('基板表面の立体拡大図',15,255);
-    label(modeNames[current.mode],337,255,current.mode==='islands'?'#ffd093':'#9af1df');
+    label(modeNames[current.mode],20,255,current.mode==='islands'?'#ffd093':'#9af1df');
     if(lastSurfaceTime<0 || age-lastSurfaceTime>=0.08){
       const factor=inset.width/680;
       insetCtx.setTransform(factor,0,0,factor,0,0);
@@ -445,10 +444,12 @@ function drawSurface(ctx3,cells,settings,elapsed){
     frame=requestAnimationFrame(tick);
   }
   function playback(){
-    cancelAnimationFrame(frame);prev=0;toggle.textContent=paused?'再生':'一時停止';
-    draw();if(!paused&&!document.hidden)frame=requestAnimationFrame(tick);
+    cancelAnimationFrame(frame);prev=0;
+    if(document.hidden)return;
+    draw();
+    frame=requestAnimationFrame(tick);
   }
-  toggle.onclick=()=>{paused=!paused;playback()};
+  window.addEventListener('pageshow',playback);
   document.addEventListener('visibilitychange',playback);
   function applyConditions(){
     current=surfaceCondition();
@@ -470,7 +471,6 @@ function drawSurface(ctx3,cells,settings,elapsed){
   }
   el('controls').addEventListener('input',applyConditions);
   for(const id of ['face','capture','barrier'])el(id).addEventListener('change',applyConditions);
-  el('advanceReactor').onclick=()=>{seconds+=10;draw()};
   applyConditions();
   new ResizeObserver(()=>{const w=Math.round(canvas.clientWidth*(devicePixelRatio||1));inset.width=Math.max(1,w);inset.height=Math.ceil(inset.width*260/680);lastSurfaceTime=-1;canvas.width=w;canvas.height=Math.round(w*555/660);draw()}).observe(canvas);
   playback();
@@ -486,8 +486,6 @@ function drawSurface(ctx3,cells,settings,elapsed){
   const buttons=el('groups').querySelectorAll('button');
   const rows=new Map();
   let selected='thermal';
-  const advance=el('advanceReactor');
-  const reactor=el('reactor');
   for(const id of Object.values(groupMap).flat()){
     const input=el(id);
     const label=document.querySelector('label[for="'+id+'"]');
@@ -531,8 +529,6 @@ function drawSurface(ctx3,cells,settings,elapsed){
       row.toggleAttribute('data-inactive',!visible);
       row.toggleAttribute('data-active',visible);
     }
-    if(compact.matches)el('pause').after(advance);
-    else reactor.after(advance);
   }
   buttons.forEach(btn=>btn.onclick=()=>{selected=btn.dataset.group;arrange()});
   compact.addEventListener('change',arrange);
