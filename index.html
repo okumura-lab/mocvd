@@ -128,30 +128,123 @@ header h1{font-size:clamp(24px,2.5vw,32px);color:inherit;letter-spacing:.02em}
  #liveMode strong,#shortMode{white-space:nowrap}
 }
 @media(max-width:355px){.reactorTop{gap:3px}.reactorTop b{font-size:12px}}
+#clock{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin:6px 0 10px}
+#clock select{font-size:14px;padding:4px;min-height:36px}#clock label{margin:0;font-size:14px}
+#clock b{color:#ffdf95;font-variant-numeric:tabular-nums}
+.review{line-height:1.65}.review h3{font-size:17px;margin:20px 0 6px;color:#504678}
+.review p,.review li{font-size:14px}.review ol{padding-left:22px}.review li{margin:8px 0}
+.review .readout{background:#e3f7ed;color:#18554b;padding:10px 14px;border-radius:12px}
+.review svg{display:block;width:100%;max-width:510px;margin:auto}
+.review textarea{width:100%;font:inherit;border-radius:10px;padding:8px;border:1px solid #beb6d9}
+.review button{margin:6px 0}.review table{font-size:13px}.review td,.review th{padding:6px}
 </style>
 <header><h1>アルゴのGaN成長室</h1></header><main>
 <div class="layout"><section class="settings"><h2>MOCVD成長条件</h2>
 <div id="groups" role="group" aria-label="MOCVD成長条件の切り替え">
 <button data-group="thermal">温度・圧力</button><button data-group="feed">原料流量</button>
-<button data-group="wafer">面・角度</button><button data-group="extra">時間・設定</button>
-</div><label for="face">基板面</label><select id="face"><option value="c">+c 面 (0001)</option><option value="m">m 面 (10−10)</option></select><div id="controls"></div><label for="capture">成長速度モデル</label><select id="capture"><option value="supply">従来の供給・表面反応モデル</option><option value="limited">ステップ捕獲で律速する場合（仮説）</option></select><label for="barrier">段差を降りるときの ES 障壁</label><select id="barrier"><option value="auto">面・温度による模式推定</option><option value="0">弱い場合と比較</option><option value="1">強い場合と比較</option></select><button id="record">この条件を記録</button></section><section class="reactor"><div class="reactorTop"><b class="mobileOnly">アルゴのGaN成長室</b></div><div class="advice"><canvas class="frog" width="180" height="156" aria-hidden="true"></canvas><div id="liveMode" aria-live="polite"><strong id="verdict"></strong><span class="mobileOnly" id="shortMode"></span><span id="modeDetail"></span></div></div><canvas id="reactor" role="img" aria-label="横型反応管内の気相輸送と基板上の表面移動を示す模式図"></canvas><div class="flowInfo"><b id="flowRatios"></b></div><div class="flowInfo"><b id="exitCount"></b><span>条件変更後に排気口を通った表示粒子の累計</span></div><div class="key"><span><canvas data-kind="ga" width="96" height="96" aria-hidden="true"></canvas> TMGa 由来種</span><span><canvas data-kind="nh" width="96" height="96" aria-hidden="true"></canvas> NH₃ 由来種</span><span><canvas data-kind="surface" width="96" height="96" aria-hidden="true"></canvas> 表面の Ga 種</span></div><p>圧力を下げるとガスは速く流れ、管内にとどまる時間が短くなります。供給量が同じなら、管内にいる粒子は減ります。</p></section></div><section><h2>計算結果</h2><div class="metrics"><div><small>最終膜厚</small><b id="thick"></b><i>µm</i></div><div><small>成長速度</small><b id="speed"></b><i>µm/h</i></div><div><small>V/III モル比</small><b id="ratio"></b></div></div></section><section><h2>実験記録</h2><p id="empty">「この条件を記録」を押すと、成長条件と計算結果を比較できます。</p><div class="scroll"><table hidden id="history"><thead><tr><th>実験</th><th>面 / オフ角</th><th>速度モデル</th><th>温度 (°C)</th><th>TMGa (µmol/min)</th><th>NH₃ (mmol/min)</th><th>時間 (min)</th><th>圧力 (Torr)</th><th>V/III</th><th>速度 (µm/h)</th><th>膜厚 (µm)</th></tr></thead><tbody></tbody></table></div></section>
-<details><summary>論文データと模式図の読み方</summary><p>Perret らの図1・2から、代表的な温度と成長モードを採用しました。TEGa 0.35 µmol/min、NH₃ 2.7 slpm、267 mbar、65秒の測定で、平均速度は 0.35 Å/s（0.126 µm/h）です。+c 面はオフ角0.15°、m 面は0.20°。m 面では714 Kで多層島、892 Kで層状成長、1109 Kでステップフローが観測されています。</p><p>自由条件ではテラス幅 W = 段差高さ / tan(オフ角) と、温度・成長速度から推定する核間隔を比較します。m 面のステップフロー境界の温度依存には図3の見掛けの活性化エネルギー 2.8 eV を参考にしました。閾値、オフ角への外挿、島の形状と ES 障壁の強さは定性的な仮定です。</p><p>ES（エーリッヒ–シュヴェーベル）障壁は、吸着種が段差を降りる際の追加障壁です。模式図は強い障壁で上段側に取り残される場合を示します。段差の少ない試料の速度低下は、捕獲律速の仮説を選んだときに試せます。テラス核生成による取り込みも残す仮定です。表面の凹凸から転位密度や結晶性を定量評価することはできません。</p><p><a href="https://doi.org/10.1063/1.4892349">Perret et al., Applied Physics Letters 105, 051602 (2014), 図1–3</a> ／ <a href="https://arxiv.org/abs/1611.03121">GaN 成長の段差障壁を比較した運動学的モンテカルロ研究</a></p></details><details><summary>計算モデルと適用範囲</summary><p>GaN テンプレート上で一定条件の定常成長を仮定します。核生成、昇温、気相の寄生反応、高温での脱離、面内分布は計算に含めていません。</p><p><strong>圧力とガスの流れ</strong>　理想気体の定常流では、断面平均流速 u = ṅRTg / (PA)、滞留時間 τ = L / u です。総モル流量 ṅ、平均ガス温度 Tg、断面積 A、流路長 L を一定とし、絶対圧 P を変えます。R は気体定数です。基板温度と平均ガス温度は区別し、原料流量の変更分はキャリアガスで補う設定です。100 Torr を基準に、50 Torr では流速が2倍、滞留時間が半分になります。</p><p>表示粒子の投入頻度は原料流量で決まり、圧力では変わりません。基板に向かう軌道の割合は描画用に固定しています。排気数は条件変更後に排気口を通った表示粒子の数で、実際の分子数や排気量には換算できません。定常状態を初期画面とするため、短時間の集計には粒子の位置による差が出ます。</p><p><a href="https://doi.org/10.1149/2.0071603jss">Momose ら（2016）図4・5</a> は、GaN MOVPE で滞留時間を一定にするため、全圧に比例して総流量を調整しました。本モデルでは総流量を固定して比較します。<a href="https://doi.org/10.1016/j.jcrysgro.2005.10.084">Journal of Crystal Growth 287, 605–609（2006）</a> では反応器によって成長効率の圧力依存性が異なります。成長速度式に一律の圧力補正は加えていません。</p><p>加熱部の色・代表粒子の数・軌跡は相対表示です。気相では拡散係数 D が圧力に反比例する近似を使うと、同じ流路長での拡散幅は √(Dτ) に比例し、圧力の効果が相殺されます。粒子の上下動は加熱を示す演出です。表面移動は別の拡大尺度で描き、減圧時に移動幅が増す場合を仮定します。実際の表面移動距離は結晶面や表面状態などにも依存します。<a href="https://doi.org/10.1002/pssc.200674883">Ga 種の表面拡散の実験例</a></p><p>モデル式は R = C × F × k/(1+k) × V/(V+100) です。F は TMGa 流量（µmol/min）、V は NH₃ と TMGa のモル流量比です。表面反応と物質輸送の速度係数比 k = exp[(1.5 eV/kᴮ) × (1/1123.15 K − 1/T)] とし、T は絶対温度です。膜厚は R × 時間 (h) で求めます。</p><p>係数は学習用の仮定値です。1050 °C、TMGa 50 µmol/min、NH₃ 50 mmol/min で 2 µm/h となるよう C を設定しています。装置固有の予測には、流量・温度を変えた実測膜厚による校正が必要です。</p><p>参考文献　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7828268/">GaN の MOVPE 成長における温度と TMGa 流量の実験例</a></p></details></main>
+<button data-group="wafer">面・角度</button><button data-group="extra">詳細設定</button>
+</div><label for="face">基板面</label><select id="face"><option value="c">+c 面 (0001)</option><option value="m">m 面 (10−10)</option></select><div id="controls"></div><label for="capture">成長速度モデル</label><select id="capture"><option value="supply">従来の供給・表面反応モデル</option><option value="limited">ステップ捕獲で律速する場合（仮説）</option></select><label for="barrier">段差を降りるときの ES 障壁</label><select id="barrier"><option value="auto">面・温度による模式推定</option><option value="0">弱い場合と比較</option><option value="1">強い場合と比較</option></select><button id="record">この条件を記録</button></section><section class="reactor"><div class="reactorTop"><b class="mobileOnly">アルゴのGaN成長室</b></div><div class="advice"><canvas class="frog" width="180" height="156" aria-hidden="true"></canvas><div id="liveMode" aria-live="polite"><strong id="verdict"></strong><span class="mobileOnly" id="shortMode"></span><span id="modeDetail"></span></div></div><canvas id="reactor" role="img" aria-label="横型反応管内の気相輸送と基板上の表面移動を示す模式図"></canvas><div id="clock"><b id="elapsed"></b><label>再生速度 <select id="pace"><option value="1">等速</option><option value="2">2倍</option><option value="10">10倍</option></select></label></div><div class="flowInfo"><b id="flowRatios"></b></div><div class="flowInfo"><b id="exitCount"></b><span>条件変更後に排気口を通った表示粒子の累計</span></div><div class="key"><span><canvas data-kind="ga" width="96" height="96" aria-hidden="true"></canvas> TMGa 由来種</span><span><canvas data-kind="nh" width="96" height="96" aria-hidden="true"></canvas> NH₃ 由来種</span><span><canvas data-kind="surface" width="96" height="96" aria-hidden="true"></canvas> 表面の Ga 種</span></div><p>圧力を下げるとガスは速く流れ、管内にとどまる時間が短くなります。供給量が同じなら、管内にいる粒子は減ります。</p></section></div><section><h2>計算結果</h2><div class="metrics"><div><small>現在の膜厚</small><b id="thick"></b><i>nm</i></div><div><small>成長速度</small><b id="speed"></b><i>µm/h</i></div><div><small>V/III モル比</small><b id="ratio"></b></div></div></section><details class="review"><summary>物理モデルの検証</summary>
+<p>表示中の時間を模擬時間に換算します。成長条件を変えると時計はゼロに戻ります。再生速度を変えても時計は続きます。膜厚は模擬時間に合わせて更新され、記録時の値が表に残ります。</p>
+<ol id="tests"></ol><p>流速は u = ṅRTg / (PA)、滞留時間は L / u、入口の分子数流量は ṅNₐ。総モル流量・ガス温度・断面積・区間長を固定し、比で表示します。画面の粒子は代表粒子です。</p></details>
+<details class="review"><summary>実測と比較する　温度と成長速度</summary>
+<h3>同一炉の温度系列</h3>
+<select id="series" aria-label="成長速度の測定系列"><option value="80">GaN:Ge　TMGa 80 µmol/min</option><option value="25">GaN:Ge　TMGa 25 µmol/min</option></select>
+<p id="sourceInfo">Schiavon らの<a href="https://doi.org/10.3390/ma14020354">表1（試料 a〜h）</a>。Aixtron CCS、10 kPa、総流量 8 slm、NH₃ 2 slm、GeH₄ 7.6 µmol/min。横軸はサセプタ表面温度です。</p>
+<svg id="plot" viewBox="0 0 340 190" role="img" aria-label="温度に対する成長速度の実測値とモデルの比較"></svg>
+<p>● 緑は実測、紫の破線は先頭の実測値に合わせた標準モデルの温度依存性です。下表の差は実測値からモデル値を引いた値です。単位は µm/h です。</p>
+<div class="scroll"><table><thead><tr><th>温度 °C</th><th>実測</th><th>モデル</th><th>差</th></tr></thead><tbody id="points"></tbody></table></div>
+<p id="trend" class="readout"></p>
+<p>低温での増加は表面反応、中温での頭打ちは物質輸送、高温での低下は脱離や分解を検討する手掛かりです。温度依存性だけで律速機構は確定できません。論文の系列は高温側に限られ、著者らは熱分解を支持しています。標準モデルはこの低下を含みません。</p>
+<h3>手元の測定値で比較</h3><p>同一炉・原料系で温度以外の条件を固定し、温度（°C）と成長速度（µm/h）を1行に1組ずつ入力してください。比較用のデータはこの画面内だけで使います。</p>
+<textarea id="csv" rows="3" aria-label="実験値" placeholder="温度, 成長速度"></textarea><button id="compare">入力した系列を比較</button><p id="message" role="status"></p></details>
+<details class="review"><summary>オフ角とステップ間隔を比べる</summary>
+<p id="stepInfo" class="readout"></p>
+<p>単原子層の段差が等間隔で並ぶと仮定したテラス幅 W と、仮定した表面移動距離 ℓ を比較します。ℓ が W/2 以上ならテラス中央から段差に届く目安です。実験記録にも幅と推定形態を残します。</p>
+<h3>無添加GaNのAFM観察例</h3><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11085501/#fig2">Wu らの図2</a>。TMGa・NH₃・H₂を使用。成長速度の論文とは別の試料です。角度を選ぶと +c 面の温度とオフ角だけを反映します。</p>
+<div class="scroll"><table><thead><tr><th>温度・角度</th><th>理想幅</th><th>AFM観察</th></tr></thead><tbody id="afm"></tbody></table></div><p>ステップが密でも束化して凹凸が生じます。モデルは蛇行・束化の発生を予測しません。</p></details>
+<section><h2>実験記録</h2><p id="empty">「この条件を記録」を押すと、成長条件と計算結果を比較できます。</p><div class="scroll"><table hidden id="history"><thead><tr><th>実験</th><th>面 / オフ角</th><th>速度モデル</th><th>温度 (°C)</th><th>TMGa (µmol/min)</th><th>NH₃ (mmol/min)</th><th>圧力 (Torr)</th><th>V/III</th><th>速度 (µm/h)</th><th>膜厚 (nm)</th><th>理想幅 (nm)</th><th>推定形態</th></tr></thead><tbody></tbody></table></div></section>
+<details><summary>論文データと模式図の読み方</summary><p>Perret らの図1・2から、代表的な温度と成長モードを採用しました。TEGa 0.35 µmol/min、NH₃ 2.7 slpm、267 mbar、65秒の測定で、平均速度は 0.35 Å/s（0.126 µm/h）です。+c 面はオフ角0.15°、m 面は0.20°。m 面では714 Kで多層島、892 Kで層状成長、1109 Kでステップフローが観測されています。</p><p>自由条件ではテラス幅 W = 段差高さ / tan(オフ角) と、温度・成長速度から推定する核間隔を比較します。m 面のステップフロー境界の温度依存には図3の見掛けの活性化エネルギー 2.8 eV を参考にしました。閾値、オフ角への外挿、島の形状と ES 障壁の強さは定性的な仮定です。</p><p>ES（エーリッヒ–シュヴェーベル）障壁は、吸着種が段差を降りる際の追加障壁です。模式図は強い障壁で上段側に取り残される場合を示します。段差の少ない試料の速度低下は、捕獲律速の仮説を選んだときに試せます。テラス核生成による取り込みも残す仮定です。表面の凹凸から転位密度や結晶性を定量評価することはできません。</p><p><a href="https://doi.org/10.1063/1.4892349">Perret et al., Applied Physics Letters 105, 051602 (2014), 図1–3</a> ／ <a href="https://arxiv.org/abs/1611.03121">GaN 成長の段差障壁を比較した運動学的モンテカルロ研究</a></p></details><details><summary>計算モデルと適用範囲</summary><p>GaN テンプレート上で一定条件の定常成長を仮定します。核生成、昇温、気相の寄生反応、高温での脱離、面内分布は計算に含めていません。</p><p><strong>圧力とガスの流れ</strong>　理想気体の定常流では、断面平均流速 u = ṅRTg / (PA)、滞留時間 τ = L / u です。総モル流量 ṅ、平均ガス温度 Tg、断面積 A、流路長 L を一定とし、絶対圧 P を変えます。R は気体定数です。基板温度と平均ガス温度は区別し、原料流量の変更分はキャリアガスで補う設定です。100 Torr を基準に、50 Torr では流速が2倍、滞留時間が半分になります。</p><p>表示粒子の投入頻度は原料流量で決まり、圧力では変わりません。基板に向かう軌道の割合は描画用に固定しています。排気数は条件変更後に排気口を通った表示粒子の数で、実際の分子数や排気量には換算できません。定常状態を初期画面とするため、短時間の集計には粒子の位置による差が出ます。</p><p><a href="https://doi.org/10.1149/2.0071603jss">Momose ら（2016）図4・5</a> は、GaN MOVPE で滞留時間を一定にするため、全圧に比例して総流量を調整しました。本モデルでは総流量を固定して比較します。<a href="https://doi.org/10.1016/j.jcrysgro.2005.10.084">Journal of Crystal Growth 287, 605–609（2006）</a> では反応器によって成長効率の圧力依存性が異なります。成長速度式に一律の圧力補正は加えていません。</p><p>加熱部の色・代表粒子の数・軌跡は相対表示です。気相では拡散係数 D が圧力に反比例する近似を使うと、同じ流路長での拡散幅は √(Dτ) に比例し、圧力の効果が相殺されます。粒子の上下動は加熱を示す演出です。表面ホップの頻度は基板温度に応じた模式表示です。表面移動距離は1050 °Cで60 nmと仮定し、成長速度式の反応効率に比例させます。圧力による表面移動の変化は未校正です。実際の表面移動距離は結晶面や表面状態などにも依存します。<a href="https://doi.org/10.1002/pssc.200674883">Ga 種の表面拡散の実験例</a></p><p>モデル式は R = C × F × k/(1+k) × V/(V+100) です。F は TMGa 流量（µmol/min）、V は NH₃ と TMGa のモル流量比です。表面反応と物質輸送の速度係数比 k = exp[(1.5 eV/kᴮ) × (1/1123.15 K − 1/T)] とし、T は絶対温度です。膜厚は R × 時間 (h) で求めます。</p><p>係数は学習用の仮定値です。1050 °C、TMGa 50 µmol/min、NH₃ 50 mmol/min で 2 µm/h となるよう C を設定しています。装置固有の予測には、流量・温度を変えた実測膜厚による校正が必要です。</p><p>参考文献　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7828268/">GaN の MOVPE 成長における温度と TMGa 流量の実験例</a></p></details></main>
 <script>
-const fields=[['temp','基板温度','°C',750,1100,5,1050],['ga','TMGa 流量','µmol/min',5,100,1,50],['nh','NH₃ 流量','mmol/min',5,150,1,50],['minutes','成長時間','min',5,120,5,60],['pressure','反応管圧力','Torr',20,300,5,100],['off','基板オフ角','°',0,2,0.05,0.15]];
+const fields=[['temp','基板温度','°C',750,1100,1,1050],['ga','TMGa 流量','µmol/min',5,100,1,50],['nh','NH₃ 流量','mmol/min',5,150,1,50],['pressure','反応管圧力','Torr',20,300,5,100],['off','基板オフ角','°',0,2,0.01,0.15]];
 const el=id=>document.getElementById(id);
 for(const [id,title,unit,min,max,step,value] of fields){el('controls').insertAdjacentHTML('beforeend','<label for="'+id+'">'+title+'<output id="'+id+'Value"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">');el(id).addEventListener('input',render)}
 function efficiency(t){const k=Math.exp(1.5/8.617333262e-5*(1/1123.15-1/(t+273.15)));return k/(1+k)}
-function state(){const [t,g,n,m,p,off]=fields.map(([id])=>+el(id).value),v=n*1000/g,base=2*g/50*efficiency(t)/efficiency(1050)*(v/(v+100))/(1000/1100);const face=el('face').value, capture=el('capture').value, step=face==='c'?0.259:0.276, width=step/Math.tan(off*Math.PI/180); const length=60*efficiency(t)/efficiency(1050); const fraction=0.3+0.7*(-Math.expm1(-2*length/width)); const r=base*(capture==='limited'?fraction:1);return {t,g,n,m,p,v,r,h:r*m/60,face,off,width,step,capture}}
+function gas(p){const density=p/100,speed=1/density;return {speed,residence:1/speed,inlet:density*speed}}
+function filmNm(r,sec){return r*sec/3.6}
+function elapsedAt(base,start,now,pace){return base+Math.max(0,now-start)*pace/1000}
+function heatLevel(t){return (t-750)/350}
+function hopRate(heat){return .24+.76*heat}
+function idealWidth(step,angle){return step/Math.tan(angle*Math.PI/180)}
+function widthText(w){return Number.isFinite(w)?w.toFixed(1):'∞'}
+function state(){const [t,g,n,p,off]=fields.map(([id])=>+el(id).value),v=n*1000/g,base=2*g/50*efficiency(t)/efficiency(1050)*(v/(v+100))/(1000/1100);const face=el('face').value, capture=el('capture').value, step=face==='c'?0.259:0.276, width=idealWidth(step,off); const length=60*efficiency(t)/efficiency(1050); const fraction=0.3+0.7*(-Math.expm1(-2*length/width)); const r=base*(capture==='limited'?fraction:1);return {t,g,n,p,v,r,length,face,off,width,step,capture}}
 let last=null,count=0;
 function render(){const s=state();for(const [id,,unit] of fields)el(id+'Value').textContent=el(id).value+' '+unit;
-el('speed').textContent=s.r.toFixed(3);el('thick').textContent=s.h.toFixed(3);el('ratio').textContent=s.v.toLocaleString('ja-JP',{maximumFractionDigits:1});
+el('speed').textContent=s.r.toFixed(3);el('ratio').textContent=s.v.toLocaleString('ja-JP',{maximumFractionDigits:1});
 }
-el('record').onclick=()=>{last=state();count++;el('record').textContent='記録済み（'+count+'件）・追加する';el('empty').hidden=true;el('history').hidden=false;const row=el('history').tBodies[0].insertRow(0);for(const x of [count,last.face+" / "+last.off+"°",last.capture==="limited"?"捕獲律速":"標準",last.t,last.g,last.n,last.m,last.p,last.v.toFixed(1),last.r.toFixed(3),last.h.toFixed(3)]){
-  const cell=row.insertCell();
-  cell.dataset.name=el('history').tHead.rows[0].cells[cell.cellIndex].textContent;
-  cell.textContent=x;
-}render()};for(const id of ['face','capture'])el(id).addEventListener('change',render);render();
+for(const id of ['face','capture'])el(id).addEventListener('change',render);render();
 </script><script>
+const measured={80:[[1008,3.09],[1026,2.97],[1044,2.78],[1062,2.65],[1071,2.51]],25:[[991,.83],[1016,.73],[1037,.60]]};
+function plotRates(data){
+  const first=data[0],end=data[data.length-1];
+  const model=t=>first[1]*efficiency(t)/efficiency(first[0]);
+  const values=data.flatMap(([t,r])=>[r,model(t)]);
+  let lo=Math.min(...values),hi=Math.max(...values);
+  const pad=Math.max(.01,(hi-lo)*.15);
+  lo=Math.max(0,lo-pad);hi+=pad;
+  const x=t=>48+266*(t-first[0])/(end[0]-first[0]),y=r=>151-119*(r-lo)/(hi-lo);
+  let svg='<g font-family="sans-serif" font-size="11" fill="#514973"><text x="6" y="15">µm/h</text><text x="166" y="185">°C</text>';
+  for(let i=0;i<=3;i++){
+    const r=lo+i*(hi-lo)/3,t=first[0]+i*(end[0]-first[0])/3;
+    svg+='<path d="M48 '+y(r)+'h266" stroke="#e5deec"/><text text-anchor="end" x="43" y="'+(y(r)+4)+'">'+r.toFixed(2)+'</text><text text-anchor="middle" x="'+x(t)+'" y="167">'+Math.round(t)+'</text>';
+  }
+  const line=Array.from({length:101},(_,i)=>first[0]+(end[0]-first[0])*i/100);
+  svg+='<polyline fill="none" stroke="#7554ba" stroke-width="2" stroke-dasharray="5 3" points="'+line.map(t=>x(t)+','+y(model(t))).join(' ')+'"/>';
+  svg+='<polyline fill="none" stroke="#187567" stroke-width="2" points="'+data.map(([t,r])=>x(t)+','+y(r)).join(' ')+'"/>';
+  el('points').replaceChildren();
+  for(const [t,r] of data){
+    svg+='<circle fill="#187567" cx="'+x(t)+'" cy="'+y(r)+'" r="4"/>';
+    const row=el('points').insertRow();
+    for(const v of [t,r.toFixed(3),model(t).toFixed(3),(r-model(t)).toFixed(3)])row.insertCell().textContent=v;
+  }
+  el('plot').innerHTML=svg+'</g>';
+  el('trend').textContent=first[0]+' → '+end[0]+' °C で、実測は '+first[1]+' → '+end[1]+' µm/h、標準モデルは '+first[1]+' → '+model(end[0]).toFixed(3)+' µm/h。';
+}
+el('series').onchange=()=>{
+  el('sourceInfo').hidden=el('series').value==='local';
+  el('message').textContent='';
+  plotRates(measured[el('series').value]);
+};
+el('compare').onclick=()=>{
+  const rows=el('csv').value.trim().split(/\r?\n/).map(line=>line.trim().split(/[,，\s]+/).map(Number)).sort((a,b)=>a[0]-b[0]);
+  if(rows.length<2||rows.some(([t,r,...extra],i)=>extra.length||!Number.isFinite(t)||!Number.isFinite(r)||t<0||t>2000||r<0||r>10000||(!i&&!r)||(i&&t===rows[i-1][0]))){
+    el('message').textContent='異なる温度で2点以上、見出しなしの数値2列で入力してください。最低温度の成長速度は正の値にします。';return;
+  }
+  if(!measured.local)el('series').add(new Option('入力した測定値','local'));
+  measured.local=rows;el('series').value='local';el('series').onchange();
+};
+plotRates(measured[80]);
+for(const [t,a,obs] of [[888,.22,'蛇行・約45 / 76 nm'],[1040,.34,'ステップフロー'],[1040,.55,'束化・最大高さ約9.7 nm']]){
+  const row=el('afm').insertRow(),btn=document.createElement('button');
+  btn.textContent=t+' °C / '+a+'°';btn.style.cssText='margin:0;padding:7px 8px';
+  row.insertCell().append(btn);row.insertCell().textContent=widthText(idealWidth(.259,a))+' nm';row.insertCell().textContent=obs;
+  btn.onclick=()=>{
+    el('face').value='c';
+    for(const [id,v] of [['temp',t],['off',a]]){
+      el(id).value=v;el(id).dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    el('face').dispatchEvent(new Event('change'));
+  };
+}
+function report(s){
+  const p=s.p>=40?s.p:2*s.p;
+  const a=gas(p),b=gas(p/2),u=gas(s.p);
+
+  el('tests').innerHTML='<li>'+p+' → '+p/2+' Torr で平均流速 '+(b.speed/a.speed).toFixed(2)+' 倍、滞留時間 '+(b.residence/a.residence).toFixed(2)+' 倍、入口分子数流量 '+(b.inlet/a.inlet).toFixed(2)+' 倍。</li>'+
+    '<li>'+s.p+' Torr で基板だけを 800 → 1050 °C に加熱。平均流速はどちらも基準の '+u.speed.toFixed(2)+' 倍。炉の赤みと表面ホップ頻度は増加します。</li>'+
+    '<li>30 秒で '+filmNm(s.r,30).toFixed(2)+' nm、60 秒で '+filmNm(s.r,60).toFixed(2)+' nm。膜厚は成長速度と模擬時間の積です。</li>';
+  el('stepInfo').textContent=s.face+' 面・'+s.t+' °C・'+s.off+'°　'+modeNames[s.mode]+' ／ '+(s.off===0?'オフ角による段差なし':'W = '+widthText(s.width)+' nm、ℓ ≈ '+s.length.toFixed(1)+' nm。'+(s.length>=s.width/2?'中央から段差に届く目安です。':'中央からは届きにくい条件です。'));
+}
+
 const modeNames={flow:'ステップフロー',layers:'2次元・層状成長',islands:'3次元・多層島成長'};
 function surfaceCondition(){
   const s=state();
@@ -282,7 +375,7 @@ for(const frog of document.querySelectorAll('.frog')){
 }
 function drawSurface(ctx3,cells,settings,elapsed){
   const {step,r,mode,heat}=settings;
-  const thickness=r*1000*elapsed/3600,layers=thickness/step;
+  const thickness=filmNm(r,elapsed),layers=thickness/step;
   const heights=cells.map(c=>surfaceHeight(c,layers,mode));
   const max=Math.max(...heights),min=Math.min(...heights);
   const dz=Math.min(7,85/Math.max(1,max-min));
@@ -302,9 +395,9 @@ function drawSurface(ctx3,cells,settings,elapsed){
       const y=2+(i*3.7)%26;
       const period=Math.min(gridX,settings.width*gridX/side);
       const edge=Math.floor((8+i*9)/period)*period;
-      const phase=(elapsed*.43+i*.381)%1;
-      const pressureScale=Math.sqrt(100/settings.p);
-      const offset=Math.max(0,phase-settings.bias*.78)*Math.min(8*pressureScale,period*.7);
+      const phase=(elapsed*hopRate(heat)+i*.381)%1;
+      const reach=settings.length*gridX/side;
+      const offset=Math.max(0,phase-settings.bias*.78)*Math.min(reach,period*.7);
       const x=settings.width<side?edge+0.55+offset:5+i*10+offset*.5;
       if(x>=gridX)continue;
       const z=heights[Math.floor(y)*gridX+Math.floor(x)];
@@ -322,8 +415,20 @@ function drawSurface(ctx3,cells,settings,elapsed){
   const canvas = el('reactor');
   const ctx = canvas.getContext('2d');
   const ga = '#ffcc70', nh = '#77dfeb', surface = '#c29aff';
-  let seconds = 0, prev = 0, frame = 0;
+  let seconds=0,baseTime=0,origin=null,pace=1,frame=0,prev=-Infinity;
+  function sync(now){
+    if(origin!==null)seconds=elapsedAt(baseTime,origin,now,pace);
+  }
+  el('pace').onchange=()=>{
+    const now=performance.now();sync(now);baseTime=seconds;
+    origin=document.hidden?null:now;pace=+el('pace').value;
+  };
   let current, surfaceCells, growthStart=0;
+  el('record').onclick=()=>{sync(performance.now());draw();last={...current,h:filmNm(current.r,Math.max(0,seconds-growthStart))};count++;el('record').textContent='記録済み（'+count+'件）・追加する';el('empty').hidden=true;el('history').hidden=false;const row=el('history').tBodies[0].insertRow(0);for(const x of [count,last.face+" / "+last.off+"°",last.capture==="limited"?"捕獲律速":"標準",last.t,last.g,last.n,last.p,last.v.toFixed(1),last.r.toFixed(3),last.h.toFixed(2),widthText(last.width),modeNames[last.mode]]){
+  const cell=row.insertCell();
+  cell.dataset.name=el('history').tHead.rows[0].cells[cell.cellIndex].textContent;
+  cell.textContent=x;
+}render()};
   const inset=document.createElement('canvas');
   inset.width=680;inset.height=260;
   const insetCtx=inset.getContext('2d');
@@ -345,9 +450,11 @@ function drawSurface(ctx3,cells,settings,elapsed){
   function draw(){
     const {t,p,g,n,r,step,mode,bias}=current;
     const heat=current.heat;
-    const age=seconds-growthStart;
+    const age=Math.max(0,seconds-growthStart);
+    el('thick').textContent=filmNm(r,age).toFixed(2);
+    el('elapsed').textContent='模擬時間 '+age.toFixed(1)+' 秒';
     // Ideal gas at fixed total molar flow, mean gas temperature and area.
-    const speed=100/p;
+    const speed=gas(p).speed;
     let exhausted=0;
     const diffusion=((t+273.15)/1023.15)**0.875;
 
@@ -432,33 +539,33 @@ function drawSurface(ctx3,cells,settings,elapsed){
       lastSurfaceTime=age;
     }
     ctx.drawImage(inset,0,264,660,252);
-    label(p+' Torr  ｜  '+r.toFixed(3)+' µm/h  ｜  平均膜厚 '+(age*r/3.6).toFixed(2)+' nm',16,542);
+    label(p+' Torr  ｜  '+r.toFixed(3)+' µm/h  ｜  平均膜厚 '+filmNm(r,age).toFixed(2)+' nm',16,542);
 
   }
   function tick(now){
-    if(!prev || now-prev>=32){
-      if(prev) seconds+=Math.min(.15,(now-prev)/1000);
-      prev=now;
-      draw();
+    if(now-prev>=32){
+      sync(performance.now());prev=now;draw();
     }
     frame=requestAnimationFrame(tick);
   }
   function playback(){
-    cancelAnimationFrame(frame);prev=0;
+    cancelAnimationFrame(frame);
+    const now=performance.now();sync(now);baseTime=seconds;
+    origin=document.hidden?null:now;prev=-Infinity;
     if(document.hidden)return;
-    draw();
-    frame=requestAnimationFrame(tick);
+    draw();frame=requestAnimationFrame(tick);
   }
   window.addEventListener('pageshow',playback);
   document.addEventListener('visibilitychange',playback);
   function applyConditions(){
     current=surfaceCondition();
-    el('flowRatios').textContent='平均流速 ×'+(100/current.p).toFixed(2)+'　滞留時間 ×'+(current.p/100).toFixed(2);
-    current.heat=(current.t-750)/350;
+    el('flowRatios').textContent='平均流速 ×'+gas(current.p).speed.toFixed(2)+'　滞留時間 ×'+gas(current.p).residence.toFixed(2);
+    current.heat=heatLevel(current.t);
     updateSymbols(current.heat);
     surfaceCells=makeSurfaceCells(current);
     lastSurfaceTime=-1;
-    growthStart=seconds;
+    sync(performance.now());growthStart=seconds;
+    report(current);
     const is3D=current.mode==='islands';
     const verdict=is3D?'3次元成長しやすい':'3次元成長しにくい';
     const detail={islands:'下の層が埋まる前に、島の上に次の島が積み重なります。',layers:'一層分の島が横へ広がり、合体して表面を埋めます。',flow:'既存の段差が横に進み、平らなテラスが保たれます。'}[current.mode];
@@ -481,7 +588,7 @@ function drawSurface(ctx3,cells,settings,elapsed){
   const compact=matchMedia('(max-width:760px)');
   const groupMap={
     thermal:['temp','pressure'],feed:['ga','nh'],
-    wafer:['face','off'],extra:['minutes','capture','barrier']
+    wafer:['face','off'],extra:['capture','barrier']
   };
   const buttons=el('groups').querySelectorAll('button');
   const rows=new Map();
